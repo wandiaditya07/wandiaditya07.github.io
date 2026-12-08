@@ -34,7 +34,9 @@ async function handleFile(file) {
       note.value =
         res.mode === 'file'
           ? `Tersimpan ke public${res.url}`
-          : 'Gambar dimuat (disimpan di browser saat klik Simpan)'
+          : res.mode === 'github'
+            ? `Siap di-upload ke public${res.url} saat klik Simpan & Publish`
+            : 'Gambar dimuat (disimpan di browser saat klik Simpan)'
     }
   } catch (err) {
     note.value = err.message || 'Gagal mengunggah gambar'

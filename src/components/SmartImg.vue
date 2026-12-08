@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch, computed } from 'vue'
+import { resolveAssetUrl } from '../store/portfolio'
 
 const props = defineProps({
   src: String,
@@ -9,8 +10,9 @@ const props = defineProps({
   contain: Boolean,
 })
 
-const failed = ref(!props.src)
-watch(() => props.src, (v) => (failed.value = !v))
+const resolvedSrc = computed(() => resolveAssetUrl(props.src))
+const failed = ref(!resolvedSrc.value)
+watch(resolvedSrc, (v) => (failed.value = !v))
 
 const fileHint = computed(() => {
   if (!props.src) return 'Tambahkan gambar via /admin'
@@ -24,7 +26,7 @@ const fileHint = computed(() => {
     v-if="!failed"
     class="smart-img"
     :class="{ contain }"
-    :src="src"
+    :src="resolvedSrc"
     :alt="alt || label"
     loading="lazy"
     @error="failed = true"

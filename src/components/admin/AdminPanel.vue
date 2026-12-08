@@ -1,16 +1,24 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import {
   portfolio,
   saveMode,
+  githubCfg,
+  lastPublish,
+  hasLocalDevApi,
   isSaving,
   isDirty,
   detectAdminMode,
   savePortfolio,
+  connectGithub,
+  disconnectGithub,
+  syncFromGithub,
+  hasBrowserDraft,
   replacePortfolio,
   resetPortfolio,
   exportPortfolioJson,
   uploadImage,
+  resolveAssetUrl,
 } from '../../store/portfolio'
 import ImageField from './ImageField.vue'
 import Icon from '../Icon.vue'
@@ -45,14 +53,82 @@ function notify(msg) {
 async function handleSave() {
   const res = await savePortfolio()
   if (res.ok) {
-    notify(
-      res.mode === 'file'
-        ? 'Perubahan tersimpan permanen ke src/data.json'
-        : 'Perubahan tersimpan di browser (localStorage)',
-    )
+    if (res.mode === 'file') {
+      notify('Perubahan tersimpan permanen ke src/data.json')
+    } else if (res.mode === 'github') {
+      notify(`Publish ke ${res.branch} sukses (${res.shortSha})! Live ±30–60 detik.`)
+    } else {
+      notify('Perubahan tersimpan di browser (localStorage)')
+    }
   } else {
     notify(res.error || 'Gagal menyimpan perubahan')
   }
+}
+
+const showGithubModal = ref(false)
+const showToken = ref(false)
+const ghConnecting = ref(false)
+const ghSyncing = ref(false)
+const ghError = ref('')
+const bannerDismissed = ref(false)
+const ghForm = reactive({
+  owner: githubCfg.owner,
+  repo: githubCfg.repo,
+  branch: githubCfg.branch,
+  token: githubCfg.token,
+})
+
+function openGithubModal() {
+  ghForm.owner = githubCfg.owner
+  ghForm.repo = githubCfg.repo
+  ghForm.branch = githubCfg.branch
+  ghForm.token = githubCfg.token
+  ghError.value = ''
+  showToken.value = false
+  showGithubModal.value = true
+}
+
+function closeGithubModal() {
+  showGithubModal.value = false
+}
+
+async function handleConnectGithub() {
+  ghConnecting.value = true
+  ghError.value = ''
+  const res = await connectGithub(ghForm)
+  ghConnecting.value = false
+  if (res.ok) {
+    closeGithubModal()
+    notify(`Terhubung ke ${res.fullName} (branch ${res.branch})`)
+    if (!isDirty.value && !hasBrowserDraft()) {
+      await syncFromGithub()
+    }
+  } else {
+    ghError.value = res.error
+  }
+}
+
+async function handleSyncGithub() {
+  if (isDirty.value && !confirm('Perubahan belum disimpan akan tertimpa data terbaru dari GitHub. Lanjutkan?')) {
+    return
+  }
+  ghSyncing.value = true
+  ghError.value = ''
+  const res = await syncFromGithub()
+  ghSyncing.value = false
+  if (res.ok) {
+    closeGithubModal()
+    notify(`Data terbaru dimuat dari branch ${res.branch}`)
+  } else {
+    ghError.value = res.error
+  }
+}
+
+function handleDisconnectGithub() {
+  disconnectGithub()
+  ghForm.token = ''
+  closeGithubModal()
+  notify('Koneksi GitHub diputus')
 }
 
 function handleExit() {
@@ -174,6 +250,10 @@ async function uploadSkillIcon(item, e) {
 }
 
 function onKeydown(e) {
+  if (e.key === 'Escape' && showGithubModal.value) {
+    closeGithubModal()
+    return
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
     e.preventDefault()
     handleSave()
@@ -220,9 +300,22 @@ onBeforeUnmount(() => {
 
       <div class="side-foot">
         <div class="mode-pill mono">
-          <i :class="{ dev: saveMode === 'file' }"></i>
-          <span>{{ saveMode === 'file' ? 'Simpan ke src/data.json' : 'Mode Browser (localStorage)' }}</span>
+          <i :class="{ dev: saveMode === 'file' || saveMode === 'github' }"></i>
+          <span>
+            {{
+              saveMode === 'file'
+                ? 'Lokal (src/data.json)'
+                : saveMode === 'github'
+                  ? `GitHub (${githubCfg.branch})`
+                  : 'Mode Browser (localStorage)'
+            }}
+          </span>
         </div>
+
+        <button type="button" class="gh-btn" @click="openGithubModal">
+          <Icon name="github" :size="14" />
+          <span>{{ githubCfg.token ? `GitHub Publish (${githubCfg.branch})` : 'Hubungkan GitHub' }}</span>
+        </button>
 
         <div class="util-btns">
           <button type="button" @click="exportPortfolioJson">Export JSON</button>
@@ -249,12 +342,53 @@ onBeforeUnmount(() => {
             Pratinjau <Icon name="arrowUpRight" :size="14" />
           </a>
           <button class="btn sm" :disabled="isSaving" @click="handleSave">
-            {{ isSaving ? 'Menyimpan...' : 'Simpan Perubahan' }}
+            {{
+              isSaving
+                ? saveMode === 'github'
+                  ? 'Mempublish...'
+                  : 'Menyimpan...'
+                : saveMode === 'github'
+                  ? 'Simpan & Publish'
+                  : 'Simpan Perubahan'
+            }}
           </button>
         </div>
       </header>
 
       <div class="content">
+        <div v-if="saveMode === 'browser' && !hasLocalDevApi && !bannerDismissed" class="pub-banner">
+          <div class="pub-banner-text">
+            <strong class="mono">MODE BROWSER (LOKAL SAJA)</strong>
+            <p>
+              Perubahan saat ini hanya tersimpan di browser ini. Hubungkan token GitHub agar tombol simpan langsung publish ke website live.
+            </p>
+          </div>
+          <div class="pub-banner-actions">
+            <button type="button" class="mini-action" @click="openGithubModal">
+              <Icon name="github" :size="14" /> Hubungkan GitHub
+            </button>
+            <button type="button" class="icon-btn" aria-label="Tutup info" @click="bannerDismissed = true">
+              <Icon name="x" :size="14" />
+            </button>
+          </div>
+        </div>
+
+        <div v-else-if="lastPublish && saveMode === 'github'" class="pub-banner success">
+          <div class="pub-banner-text">
+            <strong class="mono">TERPUBLISH KE {{ lastPublish.branch.toUpperCase() }} ({{ lastPublish.shortSha }})</strong>
+            <p>
+              Commit berhasil dibuat. GitHub Actions sedang membangun ulang halaman live (±30–60 detik).
+            </p>
+          </div>
+          <div class="pub-banner-actions">
+            <a :href="lastPublish.actionsUrl" target="_blank" rel="noopener" class="mini-action">
+              Cek Actions <Icon name="arrowUpRight" :size="14" />
+            </a>
+            <button type="button" class="icon-btn" aria-label="Tutup" @click="lastPublish = null">
+              <Icon name="x" :size="14" />
+            </button>
+          </div>
+        </div>
         <!-- 1. HOME & PROFIL -->
         <section v-if="activeTab === 'home'" class="panel">
           <div class="card">
@@ -445,7 +579,7 @@ onBeforeUnmount(() => {
                 <div class="stack-sm">
                   <div v-for="(s, si) in g.items" :key="si" class="skill-row">
                     <div class="skill-preview">
-                      <img v-if="s.icon" :src="s.icon" alt="" />
+                      <img v-if="s.icon" :src="resolveAssetUrl(s.icon)" alt="" />
                       <span v-else class="mono">—</span>
                     </div>
                     <input v-model="s.name" type="text" placeholder="Nama skill (mis. React)" />
@@ -781,6 +915,118 @@ onBeforeUnmount(() => {
     <Transition name="toast">
       <div v-if="toast" class="toast mono" role="status">{{ toast }}</div>
     </Transition>
+
+    <Teleport to="body">
+      <Transition name="toast">
+        <div
+          v-if="showGithubModal"
+          class="gh-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="gh-modal-title"
+          @click.self="closeGithubModal"
+        >
+          <div class="gh-modal">
+            <div class="gh-modal-head">
+              <div>
+                <span class="mono top-tag">DIRECT GITHUB PUBLISH</span>
+                <h2 id="gh-modal-title">Hubungkan Repository GitHub</h2>
+              </div>
+              <button type="button" class="icon-btn" aria-label="Tutup" @click="closeGithubModal">
+                <Icon name="x" :size="16" />
+              </button>
+            </div>
+
+            <p class="hint">
+              Token hanya disimpan di browser ini (<code>localStorage</code>) agar tombol Simpan di mode live bisa langsung meng-update <code>src/data.json</code> dan gambar di GitHub.
+            </p>
+
+            <form class="gh-form" @submit.prevent="handleConnectGithub">
+              <div class="grid2">
+                <label class="field">
+                  <span class="mono">GitHub Username</span>
+                  <input v-model="ghForm.owner" type="text" placeholder="wandiaditya07" />
+                </label>
+                <label class="field">
+                  <span class="mono">Nama Repository</span>
+                  <input v-model="ghForm.repo" type="text" placeholder="wandiaditya07.github.io" />
+                </label>
+              </div>
+
+              <div class="grid2">
+                <label class="field">
+                  <span class="mono">Target Branch Publish</span>
+                  <select v-model="ghForm.branch">
+                    <option value="Prod">Prod (Live Website)</option>
+                    <option value="Dev">Dev (Staging)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="mono">Fine-grained Access Token</span>
+                  <div class="token-wrap">
+                    <input
+                      v-model="ghForm.token"
+                      :type="showToken ? 'text' : 'password'"
+                      autocomplete="off"
+                      placeholder="github_pat_..."
+                    />
+                    <button type="button" class="token-toggle mono" @click="showToken = !showToken">
+                      {{ showToken ? 'Hide' : 'Show' }}
+                    </button>
+                  </div>
+                </label>
+              </div>
+
+              <div v-if="ghError" class="gh-error mono">{{ ghError }}</div>
+
+              <details class="gh-guide">
+                <summary class="mono">Cara membuat Fine-grained Token (1 menit)</summary>
+                <ol>
+                  <li>
+                    Buka
+                    <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">
+                      GitHub Fine-grained Tokens ↗
+                    </a>
+                  </li>
+                  <li>Isi Token name (mis. <em>Portfolio Admin</em>) dan Expiration (mis. 90 days / 1 year).</li>
+                  <li>Di <strong>Repository access</strong>, pilih <strong>Only select repositories</strong> -> pilih <code>{{ ghForm.repo || 'wandiaditya07.github.io' }}</code>.</li>
+                  <li>Di <strong>Permissions -> Repository permissions</strong>, ubah <strong>Contents</strong> menjadi <strong>Read and write</strong>.</li>
+                  <li>Klik <strong>Generate token</strong>, lalu salin dan tempel di kolom token di atas.</li>
+                </ol>
+              </details>
+
+              <div class="gh-modal-foot">
+                <div class="gh-foot-left">
+                  <button
+                    v-if="githubCfg.token"
+                    type="button"
+                    class="mini-action"
+                    :disabled="ghSyncing"
+                    @click="handleSyncGithub"
+                  >
+                    {{ ghSyncing ? 'Memuat...' : 'Sync dari GitHub' }}
+                  </button>
+                  <button
+                    v-if="githubCfg.token"
+                    type="button"
+                    class="mini-action danger-text"
+                    @click="handleDisconnectGithub"
+                  >
+                    Putuskan
+                  </button>
+                </div>
+                <div class="gh-foot-right">
+                  <button type="button" class="mini-action" @click="closeGithubModal">Batal</button>
+                  <button type="submit" class="btn sm" :disabled="ghConnecting">
+                    {{ ghConnecting ? 'Memeriksa...' : 'Simpan & Hubungkan' }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -912,6 +1158,28 @@ onBeforeUnmount(() => {
 
 .mode-pill i.dev {
   background: #2f7d4b;
+}
+
+.gh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.48rem 0.7rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.gh-btn:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
 }
 
 .util-btns {
@@ -1064,6 +1332,8 @@ onBeforeUnmount(() => {
 input[type='text'],
 input[type='email'],
 input[type='url'],
+input[type='password'],
+select,
 textarea {
   width: 100%;
   padding: 0.65rem 0.8rem;
@@ -1082,9 +1352,186 @@ textarea {
 }
 
 input:focus,
+select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.pub-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.15rem;
+  margin-bottom: 1.25rem;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-alt);
+}
+
+.pub-banner.success {
+  border-color: rgba(47, 125, 75, 0.45);
+  background: rgba(47, 125, 75, 0.08);
+}
+
+.pub-banner-text {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.pub-banner-text strong {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+
+.pub-banner.success .pub-banner-text strong {
+  color: #216139;
+}
+
+.pub-banner-text p {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.pub-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.gh-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(20, 19, 17, 0.68);
+  backdrop-filter: blur(5px);
+}
+
+.gh-modal {
+  width: min(620px, 100%);
+  max-height: 92svh;
+  overflow-y: auto;
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.5rem;
+  border-radius: 4px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  box-shadow: 0 20px 50px rgba(20, 19, 17, 0.25);
+}
+
+.gh-form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.gh-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.gh-modal-head h2 {
+  font-size: 1.2rem;
+  margin-top: 0.2rem;
+}
+
+.gh-modal code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  background: var(--bg-alt);
+}
+
+.token-wrap {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.token-toggle {
+  padding: 0.65rem 0.65rem;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+.token-toggle:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.gh-error {
+  padding: 0.65rem 0.85rem;
+  border-radius: 4px;
+  border: 1px solid rgba(185, 58, 43, 0.35);
+  background: rgba(185, 58, 43, 0.08);
+  color: #a12c1f;
+  font-size: 0.78rem;
+}
+
+.gh-guide {
+  padding: 0.75rem 0.95rem;
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.gh-guide summary {
+  cursor: pointer;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.gh-guide ol {
+  margin-top: 0.65rem;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.gh-guide a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.gh-modal-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.gh-foot-left,
+.gh-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.danger-text {
+  color: var(--accent);
 }
 
 .mono-input {
