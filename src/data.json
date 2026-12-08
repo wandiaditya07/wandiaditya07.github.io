@@ -1,0 +1,340 @@
+{
+  "siteTitle": "Portofolio — Wandi Aditya",
+  "sections": {
+    "heroSub": "Membangun pengalaman web yang jernih, terstruktur, dan berkarakter.",
+    "about": {
+      "eyebrow": "Tentang Saya",
+      "title": "Perkenalan",
+      "italic": "singkat.",
+      "desc": ""
+    },
+    "skills": {
+      "eyebrow": "Keahlian",
+      "title": "Kemampuan &",
+      "italic": "alat kerja.",
+      "desc": "Daftar teknologi yang saya kuasai sehari-hari beserta soft skill dalam bekerja sama di dalam tim."
+    },
+    "portfolio": {
+      "eyebrow": "Portofolio",
+      "title": "Pengalaman,",
+      "italic": "sertifikat & karya.",
+      "desc": "Rekam jejak pengalaman kerja, sertifikasi yang telah diselesaikan, serta proyek pilihan beserta tautan kode sumbernya."
+    },
+    "contact": {
+      "eyebrow": "Kontak",
+      "title": "Mari",
+      "italic": "terhubung.",
+      "desc": "Tertarik berdiskusi soal proyek, magang, atau kerja sama? Silakan hubungi langsung lewat email atau LinkedIn."
+    }
+  },
+  "profile": {
+    "name": "Wandi Aditya",
+    "shortName": "Adit",
+    "role": "Web Developer",
+    "focus": "Full Stack Developer",
+    "tagline": "Merancang dan membangun antarmuka web yang bersih, cepat, dan nyaman digunakan — dengan perhatian penuh pada detail tipografi dan interaksi.",
+    "location": "Indonesia",
+    "availability": "Terbuka untuk kolaborasi & peluang baru",
+    "photo": "/images/profile.jpg",
+    "cv": "",
+    "email": "emailkamu@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/username-kamu",
+    "github": "https://github.com/username-kamu",
+    "aboutLead": "Saya seorang pengembang web yang tertarik pada titik temu antara rekayasa perangkat lunak yang rapi dan desain visual yang jelas.",
+    "about": [
+      "Halo! Saya mahasiswa dan web developer yang senang membangun produk digital dari nol hingga siap dipakai. Bagi saya, website yang baik bukan hanya berjalan lancar, tapi juga enak dibaca dan mudah dipahami penggunanya.",
+      "Di luar jam ngoding, saya suka mengulik referensi desain, mencoba teknologi web baru, serta belajar hal-hal baru melalui proyek kecil maupun kolaborasi tim."
+    ]
+  },
+  "hobbies": [
+    "Ngoding & Eksplorasi Web",
+    "Fotografi",
+    "Mendengarkan Musik",
+    "Gaming",
+    "Traveling",
+    "Membaca"
+  ],
+  "skillGroups": [
+    {
+      "title": "Frontend",
+      "items": [
+        {
+          "name": "HTML5",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg"
+        },
+        {
+          "name": "CSS3",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg"
+        },
+        {
+          "name": "JavaScript",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"
+        },
+        {
+          "name": "Vue.js",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vuejs/vuejs-original.svg"
+        },
+        {
+          "name": "Tailwind CSS",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg"
+        },
+        {
+          "name": "Bootstrap",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bootstrap/bootstrap-original.svg"
+        }
+      ]
+    },
+    {
+      "title": "Backend & Database",
+      "items": [
+        {
+          "name": "Node.js",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg"
+        },
+        {
+          "name": "Express",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg"
+        },
+        {
+          "name": "PHP",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg"
+        },
+        {
+          "name": "MySQL",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg"
+        }
+      ]
+    },
+    {
+      "title": "Tools & Design",
+      "items": [
+        {
+          "name": "Git",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg"
+        },
+        {
+          "name": "GitHub",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"
+        },
+        {
+          "name": "Figma",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg"
+        },
+        {
+          "name": "VS Code",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg"
+        }
+      ]
+    }
+  ],
+  "softSkills": [
+    {
+      "name": "Komunikasi",
+      "desc": "Menyampaikan progres, kendala, dan ide teknis secara lugas kepada rekan tim maupun non-teknis."
+    },
+    {
+      "name": "Kerja Tim",
+      "desc": "Terbiasa berkolaborasi lintas peran, menerima masukan dengan terbuka, dan menjaga ritme kerja bersama."
+    },
+    {
+      "name": "Problem Solving",
+      "desc": "Memecah persoalan kompleks menjadi langkah terukur sebelum menulis solusi yang bersih."
+    },
+    {
+      "name": "Manajemen Waktu",
+      "desc": "Menyusun prioritas pekerjaan secara realistis agar target proyek tercapai tepat waktu."
+    },
+    {
+      "name": "Kepemimpinan",
+      "desc": "Mengambil inisiatif, mengoordinasikan pembagian tugas, dan membantu rekan tim saat dibutuhkan."
+    },
+    {
+      "name": "Adaptif",
+      "desc": "Cepat mempelajari tools, dokumentasi, dan alur kerja baru sesuai kebutuhan proyek."
+    }
+  ],
+  "experiences": [
+    {
+      "role": "Frontend Developer Intern",
+      "company": "PT Perusahaan A",
+      "type": "Internship",
+      "location": "Jakarta",
+      "date": "Jan 2025 — Jun 2025",
+      "image": "/images/experience-1.jpg",
+      "desc": "Bergabung bersama tim produk untuk mengembangkan dashboard internal dan memperbaiki pengalaman pengguna pada aplikasi operasional.",
+      "points": [
+        "Membangun komponen antarmuka reusable menggunakan Vue.js",
+        "Mengintegrasikan REST API dan mengoptimalkan waktu muat halaman",
+        "Bekerja erat dengan desainer UI dan backend engineer dalam sprint mingguan"
+      ],
+      "tags": [
+        "Vue.js",
+        "REST API",
+        "Tailwind CSS"
+      ]
+    },
+    {
+      "role": "Ketua Divisi IT",
+      "company": "Organisasi Kampus B",
+      "type": "Organisasi",
+      "location": "Bandung",
+      "date": "2024 — 2025",
+      "image": "/images/experience-2.jpg",
+      "desc": "Mengelola infrastruktur digital organisasi, termasuk situs utama dan sistem pendaftaran kegiatan tahunan.",
+      "points": [
+        "Mengoordinasikan tim pengembangan beranggotakan 8 orang",
+        "Membangun sistem registrasi acara online untuk ratusan peserta",
+        "Menyelenggarakan kelas dasar pengembangan web untuk anggota baru"
+      ],
+      "tags": [
+        "Leadership",
+        "PHP",
+        "MySQL"
+      ]
+    },
+    {
+      "role": "Freelance Web Developer",
+      "company": "Mandiri",
+      "type": "Freelance",
+      "location": "Remote",
+      "date": "2023 — Sekarang",
+      "image": "/images/experience-3.jpg",
+      "desc": "Membantu pelaku UMKM dan individu merancang website profil usaha serta katalog produk yang mudah dikelola.",
+      "points": [
+        "Menyelesaikan lebih dari 10 situs klien mulai dari landing page hingga toko online",
+        "Menangani perancangan tata letak, implementasi responsif, hingga publikasi"
+      ],
+      "tags": [
+        "HTML/CSS",
+        "JavaScript",
+        "UI Implementation"
+      ]
+    }
+  ],
+  "certificates": [
+    {
+      "title": "Nama Sertifikat Baru",
+      "issuer": "Penyelenggara",
+      "date": "2025",
+      "image": "",
+      "credential": ""
+    },
+    {
+      "title": "Belajar Dasar Pemrograman Web",
+      "issuer": "Dicoding Indonesia",
+      "date": "2024",
+      "image": "/images/cert-1.jpg",
+      "credential": ""
+    },
+    {
+      "title": "JavaScript Algorithms & Data Structures",
+      "issuer": "freeCodeCamp",
+      "date": "2024",
+      "image": "/images/cert-2.jpg",
+      "credential": ""
+    },
+    {
+      "title": "Menjadi Front-End Web Developer Expert",
+      "issuer": "Dicoding Indonesia",
+      "date": "2025",
+      "image": "/images/cert-3.jpg",
+      "credential": ""
+    }
+  ],
+  "projects": [
+    {
+      "title": "getMedic — Health Benefits Portal",
+      "category": "Web App",
+      "year": "2026",
+      "desc": "Portal klaim asuransi & tunjangan kesehatan karyawan multi-role (Employee, Manager, Finance, Admin) lengkap dengan pengajuan klaim, adjudikasi, settlement, serta analitik EOB.",
+      "image": "/images/project-getmedic.svg",
+      "tech": [
+        "HTML5",
+        "Tailwind CSS",
+        "JavaScript",
+        "Chart.js"
+      ],
+      "github": "https://github.com/wandiaditya07/wandiaditya07.github.io",
+      "demo": "/getMedic/"
+    },
+    {
+      "title": "Website Toko Online",
+      "category": "Web App",
+      "year": "2025",
+      "desc": "Platform e-commerce dengan katalog produk, keranjang belanja, alur checkout, dan panel manajemen pesanan.",
+      "image": "/images/project-1.jpg",
+      "tech": [
+        "Vue.js",
+        "Node.js",
+        "MySQL"
+      ],
+      "github": "https://github.com/username-kamu/toko-online",
+      "demo": ""
+    },
+    {
+      "title": "Aplikasi Manajemen Tugas",
+      "category": "Web App",
+      "year": "2025",
+      "desc": "Aplikasi pencatat tugas harian dengan pengelompokan status, pencarian cepat, dan penyimpanan lokal.",
+      "image": "/images/project-2.jpg",
+      "tech": [
+        "JavaScript",
+        "CSS"
+      ],
+      "github": "https://github.com/username-kamu/todo-app",
+      "demo": ""
+    },
+    {
+      "title": "Landing Page UMKM",
+      "category": "Landing Page",
+      "year": "2024",
+      "desc": "Halaman promosi responsif untuk brand kuliner lokal dengan fokus pada kecepatan muat dan tampilan mobile.",
+      "image": "/images/project-3.jpg",
+      "tech": [
+        "HTML",
+        "Tailwind CSS"
+      ],
+      "github": "https://github.com/username-kamu/landing-umkm",
+      "demo": ""
+    },
+    {
+      "title": "Dashboard Analitik Penjualan",
+      "category": "Web App",
+      "year": "2024",
+      "desc": "Ringkasan data penjualan interaktif dengan filter rentang tanggal dan visualisasi grafik performa.",
+      "image": "/images/project-4.jpg",
+      "tech": [
+        "Vue.js",
+        "Chart.js"
+      ],
+      "github": "https://github.com/username-kamu/dashboard",
+      "demo": ""
+    },
+    {
+      "title": "Redesign Aplikasi Akademik",
+      "category": "UI/UX",
+      "year": "2024",
+      "desc": "Eksplorasi ulang alur KRS dan jadwal kuliah agar lebih ringkas dan mudah diakses mahasiswa lewat ponsel.",
+      "image": "/images/project-5.jpg",
+      "tech": [
+        "Figma",
+        "Prototyping"
+      ],
+      "github": "",
+      "demo": ""
+    },
+    {
+      "title": "Company Profile Studio",
+      "category": "Landing Page",
+      "year": "2023",
+      "desc": "Situs profil perusahaan dengan struktur konten teratur, performa ringan, dan optimasi SEO dasar.",
+      "image": "/images/project-6.jpg",
+      "tech": [
+        "PHP",
+        "Bootstrap"
+      ],
+      "github": "https://github.com/username-kamu/company-profile",
+      "demo": ""
+    }
+  ]
+}
