@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { portfolio } from '../store/portfolio'
+import { portfolio, resolveAssetUrl } from '../store/portfolio'
 import SectionHeading from './SectionHeading.vue'
 
 const sec = computed(() => portfolio.sections.skills)
@@ -38,7 +38,7 @@ const hideImg = (e) => (e.target.style.display = 'none')
               <div v-for="(s, si) in g.items" :key="s.name + si" class="skill-tile">
                 <img
                   v-if="s.icon"
-                  :src="s.icon"
+                  :src="resolveAssetUrl(s.icon)"
                   :alt="s.name"
                   loading="lazy"
                   @error="hideImg"
