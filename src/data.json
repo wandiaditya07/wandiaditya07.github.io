@@ -243,6 +243,21 @@
   ],
   "projects": [
     {
+      "title": "Playtopia POS & Smart Gate System",
+      "category": "Web App",
+      "year": "2026",
+      "desc": "Sistem Point of Sale playground & cafe, kontrol turnstile gate QR/RFID, monitoring timer pengunjung & overtime, wallet member, voucher promo, booking rombongan, waiver online, closing shift, serta RBAC dinamis.",
+      "image": "/images/project-playtopia.svg",
+      "tech": [
+        "Vue 3",
+        "Pinia",
+        "Bootstrap 5",
+        "SQLite"
+      ],
+      "github": "https://github.com/wandiaditya07/playtopia",
+      "demo": "/playtopia/"
+    },
+    {
       "title": "MyHRIS — HR & Payroll Management",
       "category": "Web App",
       "year": "2026",
