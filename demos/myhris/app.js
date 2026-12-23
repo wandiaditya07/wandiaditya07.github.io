@@ -1,4 +1,4 @@
-/* MyHRIS — Full Local SQLite Demo (Auth Login + RBAC + Auto Payroll 2026) */
+/* MyHRIS — HR & Payroll Management */
 (function () {
   const SESSION_KEY = 'myhris_session_v1';
   const DB = window.MyHrisDB;
@@ -26,7 +26,6 @@
     { key: 'ess.slip', label: 'KPI & Slip Pribadi', group: 'Self-Service' },
   ];
 
-  // Ephemeral UI state (persisted data lives in real SQLite!)
   const ui = {
     activeTab: 'dashboard',
     reportTab: 'Absensi',
@@ -46,9 +45,6 @@
     loginId: 'ADM-001',
     loginPass: 'admin123',
     showPass: false,
-    sqlQuery: 'SELECT id, nik, nama, role, dept, sisa_cuti, aktif FROM users ORDER BY id',
-    sqlError: '',
-    sqlResult: null,
   };
 
   const esc = (s) => String(s ?? '')
@@ -65,7 +61,7 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
 
-  /* ---------------- SQLITE READ HELPERS ---------------- */
+  /* ---------------- DB HELPERS ---------------- */
   const getSettings = () => {
     const map = {};
     DB.queryAll('SELECT key, value FROM settings').forEach((r) => { map[r.key] = r.value; });
@@ -116,7 +112,7 @@
   const getAudit = (limit = 12) => DB.queryAll('SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?', [limit]);
   const getKpiRaw = (uid) => DB.queryOne('SELECT * FROM kpi_evaluations WHERE user_id = ?', [uid]) || { user_id: uid, att: 85, prod: 80, qual: 80, team: 80, notes: '-' };
 
-  /* ---------------- SESSION GUARD ---------------- */
+  /* ---------------- SESSION ---------------- */
   const getSessionUser = () => {
     try {
       const raw = localStorage.getItem(SESSION_KEY);
@@ -168,7 +164,7 @@
     );
   };
 
-  /* ---------------- CALCULATIONS (2026 COMPLIANCE) ---------------- */
+  /* ---------------- CALCULATIONS ---------------- */
   const calcBpjs = (basis, statusJp, st = getSettings()) => {
     const kesB = Math.min(basis, st.bpjs_kes_cap);
     const jpB = statusJp === 'Ya' ? Math.min(basis, st.bpjs_jp_cap) : 0;
@@ -228,10 +224,10 @@
   };
 
   const closeModal = () => { document.getElementById('modalRoot').innerHTML = ''; };
-  const openModal = ({ title, sub = '', body, foot = '', wide = false }) => {
+  const openModal = ({ title, sub = '', body, foot = '' }) => {
     document.getElementById('modalRoot').innerHTML = `
       <div class="modal-backdrop">
-        <div class="modal-card" ${wide ? 'style="max-width:780px"' : ''}>
+        <div class="modal-card">
           <div class="modal-head">
             <div><div class="modal-title">${esc(title)}</div>${sub ? `<div class="modal-sub">${esc(sub)}</div>` : ''}</div>
             <button class="icon-btn" onclick="MyHRIS.closeModal()" aria-label="Tutup">&times;</button>
@@ -266,14 +262,13 @@
     return list;
   };
 
-  /* ---------------- AUTH LOGIN VIEW ---------------- */
+  /* ---------------- AUTH LOGIN ---------------- */
   const renderLogin = () => {
-    const stats = DB.getStats();
     const accounts = [
-      { role: 'Admin', nik: 'ADM-001', email: 'admin@myhris.id', pass: 'admin123', nama: 'Admin HRIS', note: 'Full Override & RBAC' },
-      { role: 'Direktur', nik: 'DR-01', email: 'fuad@myhris.id', pass: 'password123', nama: 'Fuad Irwan', note: 'Approval Eksekutif' },
-      { role: 'Manager', nik: 'MN-00', email: 'ambalang@myhris.id', pass: 'password123', nama: 'Ambalang', note: 'Approval & KPI Tim' },
-      { role: 'Officer', nik: 'OFF-03', email: 'wandi@myhris.id', pass: 'password123', nama: 'Wandi Aditya', note: 'Absen GPS & Slip' },
+      { role: 'Admin', nik: 'ADM-001', pass: 'admin123', nama: 'Admin HRIS' },
+      { role: 'Direktur', nik: 'DR-01', pass: 'password123', nama: 'Fuad Irwan' },
+      { role: 'Manager', nik: 'MN-00', pass: 'password123', nama: 'Ambalang' },
+      { role: 'Officer', nik: 'OFF-03', pass: 'password123', nama: 'Wandi Aditya' },
     ];
 
     document.getElementById('root').innerHTML = `
@@ -285,27 +280,19 @@
                 <div class="brand-badge">${LOGO_SVG}</div>
                 <div>
                   <div class="brand-title" style="font-size:21px">MyHRIS</div>
-                  <div class="brand-sub">HR &amp; Payroll Management</div>
+                  <div class="brand-sub">Workspace &amp; Payroll</div>
                 </div>
               </div>
-              <h1>Masuk ke Workspace<br/>HRIS &amp; Payroll</h1>
-              <p>Versi live demo ini berjalan <strong>100% di browser</strong> memakai engine <strong>SQLite asli (sql.js WebAssembly)</strong> yang disimpan lokal di <code>localStorage</code> — tanpa server eksternal.</p>
-              <div class="auth-feats">
-                <div class="auth-feat"><i class="fa-solid fa-database"></i> Database SQLite nyata (${stats.tableCount} tabel • ${stats.totalRows} baris • ${stats.sizeKb} KB)</div>
-                <div class="auth-feat"><i class="fa-solid fa-shield-halved"></i> Auth hash SHA-256, session guard &amp; Dynamic RBAC</div>
-                <div class="auth-feat"><i class="fa-solid fa-download"></i> Bisa inspeksi tabel SQL &amp; export file <code>.sqlite</code></div>
-              </div>
+              <h1>Sistem Informasi<br/>HR &amp; Payroll</h1>
+              <p>Kelola absensi, pengajuan izin, evaluasi KPI, penggajian bulanan, dan hak akses karyawan dalam satu tempat.</p>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-              <div class="auth-db-badge"><i class="fa-solid fa-circle-check"></i> SQLite Lokal Siap</div>
-              <a href="/" style="color:var(--gold);font-size:12.5px;font-weight:800;text-decoration:none"><i class="fa-solid fa-arrow-left"></i> Portofolio</a>
-            </div>
+            <a href="/" style="color:var(--gold);font-size:12.5px;font-weight:800;text-decoration:none;width:fit-content"><i class="fa-solid fa-arrow-left"></i> Kembali ke Portofolio</a>
           </div>
 
           <div class="auth-form-pane">
             <div>
-              <div style="font-size:22px;font-weight:900">Sign In</div>
-              <div class="card-sub">Masukkan NIK atau email karyawan yang terdaftar di SQLite lokal.</div>
+              <div style="font-size:22px;font-weight:900">Masuk</div>
+              <div class="card-sub">Gunakan NIK atau email perusahaan Anda.</div>
             </div>
 
             ${ui.loginError ? `<div class="auth-alert"><i class="fa-solid fa-circle-exclamation"></i> ${esc(ui.loginError)}</div>` : ''}
@@ -313,33 +300,31 @@
             <form id="loginForm" onsubmit="MyHRIS.handleLogin(event)">
               <div class="field">
                 <label for="loginId">NIK atau Email</label>
-                <input id="loginId" class="input" type="text" value="${esc(ui.loginId)}" placeholder="Contoh: ADM-001 atau admin@myhris.id" required autocomplete="username" />
+                <input id="loginId" class="input" type="text" value="${esc(ui.loginId)}" placeholder="ADM-001 atau admin@myhris.id" required autocomplete="username" />
               </div>
               <div class="field">
                 <label for="loginPass">Password</label>
                 <div class="pass-wrap">
-                  <input id="loginPass" class="input" type="${ui.showPass ? 'text' : 'password'}" value="${esc(ui.loginPass)}" placeholder="Masukkan password..." required autocomplete="current-password" />
+                  <input id="loginPass" class="input" type="${ui.showPass ? 'text' : 'password'}" value="${esc(ui.loginPass)}" placeholder="Masukkan password" required autocomplete="current-password" />
                   <button type="button" class="pass-toggle" onclick="MyHRIS.toggleShowPass()" aria-label="Tampilkan password">
                     <i class="fa-regular ${ui.showPass ? 'fa-eye-slash' : 'fa-eye'}"></i>
                   </button>
                 </div>
               </div>
               <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;margin-top:4px">
-                <i class="fa-solid fa-right-to-bracket"></i> Masuk ke MyHRIS
+                Masuk
               </button>
             </form>
 
             <div class="demo-accounts-box">
               <div class="demo-accounts-title">
-                <span><i class="fa-solid fa-key"></i> AKUN DEMO (klik untuk isi otomatis)</span>
-                <button type="button" class="btn btn-sm btn-outline" style="padding:3px 9px;font-size:10.5px" onclick="MyHRIS.resetDemo()">Reset DB</button>
+                <span>Akun Demo</span>
               </div>
               <div class="demo-grid">
                 ${accounts.map((a) => `
                   <button type="button" class="demo-acct" onclick="MyHRIS.fillAccount('${a.nik}','${a.pass}')">
                     <strong>${a.role} — ${a.nama}</strong>
-                    <span>${a.nik} • pw: <code>${a.pass}</code></span>
-                    <span>${a.note}</span>
+                    <span>${a.nik} • ${a.pass}</span>
                   </button>
                 `).join('')}
               </div>
@@ -349,7 +334,7 @@
       </div>`;
   };
 
-  /* ---------------- APP VIEWS ---------------- */
+  /* ---------------- VIEWS ---------------- */
   const renderAdminDashboard = () => {
     const st = getSettings();
     const emps = getUsers().filter((u) => u.role !== 'Admin' && u.aktif);
@@ -357,25 +342,21 @@
     const payrollRows = emps.map((e) => calcPayrollRow(e, st));
     const totalThp = payrollRows.reduce((s, r) => s + r.thp, 0);
     const expiring = emps.filter((u) => u.kontrak);
-    const stats = DB.getStats();
     const attToday = getAttendance().filter((a) => a.status === 'Approved').length;
     return `
       <div class="hero-card">
         <div>
-          <div class="hero-eyebrow">MYHRIS CONTROL CENTER • SQLITE (${stats.tableCount} TABEL / ${stats.sizeKb} KB)</div>
+          <div class="hero-eyebrow">MYHRIS CONTROL CENTER</div>
           <div class="hero-title">Ringkasan Operasional HRIS</div>
-          <div class="hero-sub">Seluruh data dibaca &amp; ditulis langsung ke database SQLite lokal (sql.js) dengan Auth, KPI berbobot, Payroll 2026 &amp; RBAC.</div>
+          <div class="hero-sub">Absensi, Pengajuan, KPI, Payroll, dan hak akses karyawan terintegrasi otomatis.</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.28)" onclick="MyHRIS.openSqlInspector()"><i class="fa-solid fa-database"></i> Cek SQLite</button>
-          <button class="btn btn-caramel" onclick="MyHRIS.go('payroll')"><i class="fa-solid fa-calculator"></i> Buka Payroll</button>
-        </div>
+        <button class="btn btn-caramel" onclick="MyHRIS.go('payroll')"><i class="fa-solid fa-calculator"></i> Buka Payroll</button>
       </div>
       <div class="grid-5">
         <div class="stat-card" onclick="MyHRIS.go('karyawan')"><div class="stat-icon" style="background:var(--latte);color:var(--chestnut)"><i class="fa-solid fa-users"></i></div><div class="stat-val">${emps.length}</div><div class="stat-label">Total Karyawan</div><div class="stat-sub">Aktif non-Admin</div></div>
         <div class="stat-card" onclick="MyHRIS.go('laporan')"><div class="stat-icon" style="background:var(--sage-bg);color:var(--sage)"><i class="fa-solid fa-location-dot"></i></div><div class="stat-val">${attToday}</div><div class="stat-label">Absen Approved</div><div class="stat-sub">On-Site &amp; Remote</div></div>
         <div class="stat-card" onclick="MyHRIS.go('approval')"><div class="stat-icon" style="background:var(--amber-bg);color:var(--amber)"><i class="fa-solid fa-check-double"></i></div><div class="stat-val">${pend.total}</div><div class="stat-label">Antrean Approval</div><div class="stat-sub">${pend.reqs.length} Pengajuan • ${pend.atts.length} Absen</div></div>
-        <div class="stat-card" onclick="MyHRIS.go('kpi')"><div class="stat-icon" style="background:var(--latte);color:var(--caramel)"><i class="fa-solid fa-bullseye"></i></div><div class="stat-val">${emps.length} / ${emps.length}</div><div class="stat-label">KPI Bulan Ini</div><div class="stat-sub">100% tersinkron</div></div>
+        <div class="stat-card" onclick="MyHRIS.go('kpi')"><div class="stat-icon" style="background:var(--latte);color:var(--caramel)"><i class="fa-solid fa-bullseye"></i></div><div class="stat-val">${emps.length} / ${emps.length}</div><div class="stat-label">KPI Bulan Ini</div><div class="stat-sub">Tersinkron</div></div>
         <div class="stat-card" onclick="MyHRIS.go('payroll')"><div class="stat-icon" style="background:var(--sage-bg);color:var(--sage)"><i class="fa-solid fa-wallet"></i></div><div class="stat-val" style="font-size:16px">${rp(totalThp)}</div><div class="stat-label">Estimasi THP</div><div class="stat-sub">${st.is_payroll_final ? 'FINAL' : 'Draft Otomatis'}</div></div>
       </div>
       <div class="card">
@@ -398,7 +379,7 @@
         }).join('')}
       </div>` : ''}
       <div class="card">
-        <div class="card-title" style="margin-bottom:6px">Log Aktivitas Terbaru (SQLite Audit Trail)</div>
+        <div class="card-title" style="margin-bottom:6px">Aktivitas Terbaru</div>
         ${getAudit(5).map((a) => `<div class="list-row"><div><strong style="font-size:13px">${esc(a.summary)}</strong><div class="card-sub">${esc(a.actor)} (${esc(a.role)}) • ${esc(a.created_at)}</div></div><span class="badge b-neutral">${esc(a.entity)}</span></div>`).join('')}
       </div>`;
   };
@@ -472,8 +453,8 @@
     const viewer = getSessionUser();
     const pend = getPendingFor(viewer);
     return `
-      <div class="banner"><span><i class="fa-solid fa-circle-info"></i> ${viewer.role === 'Admin' ? 'Mode Admin: Full Override semua antrean pending.' : 'Menampilkan antrean pengajuan &amp; absensi bawahan langsung Anda.'}</span><span class="badge b-warn">${pend.total} Pending</span></div>
-      ${pend.total === 0 ? `<div class="card" style="text-align:center;padding:42px"><i class="fa-solid fa-check-double" style="font-size:32px;color:var(--sage)"></i><div class="card-title" style="margin-top:10px">Antrean Approval Bersih!</div><div class="card-sub">Semua pengajuan &amp; absensi luar kantor sudah diproses.</div></div>` : ''}
+      <div class="banner"><span><i class="fa-solid fa-circle-info"></i> ${viewer.role === 'Admin' ? 'Menampilkan semua antrean pending.' : 'Menampilkan antrean pengajuan &amp; absensi bawahan langsung Anda.'}</span><span class="badge b-warn">${pend.total} Pending</span></div>
+      ${pend.total === 0 ? `<div class="card" style="text-align:center;padding:42px"><i class="fa-solid fa-check-double" style="font-size:32px;color:var(--sage)"></i><div class="card-title" style="margin-top:10px">Antrean Approval Bersih</div><div class="card-sub">Semua pengajuan &amp; absensi luar kantor sudah diproses.</div></div>` : ''}
       ${pend.reqs.map((q) => {
         const emp = getUser(q.user_id) || { nama: 'User', nik: '-', role: '-' };
         return `<div class="card">
@@ -506,7 +487,7 @@
     const viewer = getSessionUser(), st = getSettings();
     const list = getUsers().filter((u) => u.role !== 'Admin' && (viewer.role === 'Admin' || u.atasan_id === viewer.id || u.id === viewer.id));
     return `
-      <div class="banner"><span><strong>Skor &amp; Insentif KPI Otomatis:</strong> Kehadiran 25% • Produktivitas 35% • Kualitas 25% • Teamwork 15%.</span><span class="badge b-success">Sync ke Payroll</span></div>
+      <div class="banner"><span><strong>Bobot KPI:</strong> Kehadiran 25% • Produktivitas 35% • Kualitas 25% • Teamwork 15%.</span><span class="badge b-success">Sync ke Payroll</span></div>
       <div class="grid-2">
         ${list.map((u) => {
           const k = calcKpi(u, st);
@@ -541,7 +522,7 @@
           <button class="btn btn-sm ${st.is_payroll_final ? 'btn-clay' : 'btn-sage'}" onclick="MyHRIS.toggleFinalize()">${st.is_payroll_final ? 'Reset Final' : 'Finalisasi Slip'}</button>
         </div>
       </div>
-      <div class="banner"><div><strong>Skema Full Auto-Calculate 2026 Aktif:</strong> Lembur Progresif PP 35/2021 (1.5x jam-1, 2x dst) • BPJS Cap Kes ${rp(st.bpjs_kes_cap)} / JP ${rp(st.bpjs_jp_cap)} • PPh 21 PMK 168/2023.</div></div>
+      <div class="banner"><div><strong>Skema Auto-Calculate Aktif:</strong> Lembur PP 35/2021 (1.5x jam-1, 2x dst) • BPJS Cap Kes ${rp(st.bpjs_kes_cap)} / JP ${rp(st.bpjs_jp_cap)} • PPh 21 PMK 168/2023.</div></div>
       <div class="grid-3">
         <div class="stat-card"><div class="stat-val" style="color:var(--sage)">${rp(totalThp)}</div><div class="stat-label">Total THP Bersih</div></div>
         <div class="stat-card"><div class="stat-val" style="color:var(--chestnut)">${rp(totalOt)}</div><div class="stat-label">Total Lembur Approved</div></div>
@@ -566,7 +547,7 @@
     const rows = getUsers().filter((u) => u.role !== 'Admin' && u.aktif).map((u) => calcPayrollRow(u, st));
     let tableHtml = '';
     if (ui.reportTab === 'Absensi') {
-      tableHtml = `<table><thead><tr><th>Nama</th><th class="num">Hadir</th><th class="num">Terlambat</th><th class="num">Sakit</th><th class="num">Izin</th><th class="num">Alpha (Auto)</th></tr></thead><tbody>
+      tableHtml = `<table><thead><tr><th>Nama</th><th class="num">Hadir</th><th class="num">Terlambat</th><th class="num">Sakit</th><th class="num">Izin</th><th class="num">Alpha</th></tr></thead><tbody>
         ${rows.map((r) => `<tr><td>${esc(r.u.nama)}</td><td class="num">${r.hadir}</td><td class="num">${r.u.id === 8 ? 1 : 0}</td><td class="num">${r.u.id === 7 ? 1 : 0}</td><td class="num">0</td><td class="num">${Math.max(0, 20 - r.hadir - (r.u.id === 7 ? 1 : 0))}</td></tr>`).join('')}
       </tbody></table>`;
     } else if (ui.reportTab === 'BPJS') {
@@ -588,7 +569,7 @@
     return `
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center">
         <div style="display:flex;gap:6px;flex-wrap:wrap">${['Absensi','BPJS','Pajak','Payroll'].map((t) => `<button class="chip ${ui.reportTab === t ? 'active' : ''}" onclick="MyHRIS.setReportTab('${t}')">${t}</button>`).join('')}</div>
-        <button class="btn btn-sage btn-sm" onclick="MyHRIS.exportSqlite()"><i class="fa-solid fa-database"></i> Download .sqlite</button>
+        <button class="btn btn-sage btn-sm" onclick="MyHRIS.exportReportCsv()"><i class="fa-solid fa-file-excel"></i> Export CSV</button>
       </div>
       <div class="card"><div class="table-wrap">${tableHtml}</div></div>`;
   };
@@ -598,18 +579,7 @@
     const holidays = getHolidays();
     const roles = getRoles();
     const users = getUsers();
-    const stats = DB.getStats();
     return `
-    <div class="card" style="background:var(--sage-bg);border-color:#BBDAC7;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-      <div>
-        <div class="card-title" style="color:var(--sage-fg)"><i class="fa-solid fa-database"></i> Database SQLite Lokal Aktif (sql.js)</div>
-        <div class="card-sub" style="color:var(--sage-fg)">${stats.tableCount} tabel • ${stats.totalRows} baris • ${stats.sizeKb} KB tersimpan biner di localStorage (<code>${DB.DB_KEY}</code>)</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-sm btn-primary" onclick="MyHRIS.openSqlInspector()"><i class="fa-solid fa-terminal"></i> SQL Inspector</button>
-        <button class="btn btn-sm btn-sage" onclick="MyHRIS.exportSqlite()"><i class="fa-solid fa-download"></i> Export .sqlite</button>
-      </div>
-    </div>
     <div class="grid-2">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div class="card-title">Departemen / Divisi</div><button class="btn btn-sm btn-primary" onclick="MyHRIS.openAddDept()">+ Tambah</button></div>
@@ -622,13 +592,13 @@
     </div>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-        <div><div class="card-title">Manajemen Role &amp; Hak Akses (RBAC)</div><div class="card-sub">Buat role kustom langsung dari web &amp; simpan di tabel SQLite <code>roles</code>.</div></div>
+        <div><div class="card-title">Manajemen Role &amp; Hak Akses (RBAC)</div><div class="card-sub">Atur permission matrix dan gaji pokok per role.</div></div>
         <button class="btn btn-sm btn-primary" onclick="MyHRIS.openCreateRole()"><i class="fa-solid fa-shield-halved"></i> Buat Role</button>
       </div>
       ${roles.map((r) => `<div class="list-row"><div><strong>${esc(r.name)}</strong> <span class="badge b-info">${r.permissions.length} izin</span> ${r.is_system ? '<span class="badge b-warn">Bawaan</span>' : ''}<div class="card-sub">${esc(r.description || '-')} ${r.name !== 'Admin' ? `• Gaji Pokok: ${rp(r.gaji_pokok)}` : ''}</div></div><button class="btn btn-sm btn-outline" onclick="MyHRIS.openEditRole(${r.id})">Atur Izin</button></div>`).join('')}
     </div>
     <div class="card">
-      <div class="card-title" style="margin-bottom:8px">Audit Trail Permanen (Tabel <code>audit_logs</code>)</div>
+      <div class="card-title" style="margin-bottom:8px">Audit Trail</div>
       ${getAudit(10).map((a) => `<div class="list-row"><div><strong style="font-size:13px">${esc(a.summary)}</strong><div class="card-sub">${esc(a.actor)} (${esc(a.role)}) • ${esc(a.created_at)}</div></div><span class="badge b-neutral">${esc(a.entity)}</span></div>`).join('')}
     </div>`;
   };
@@ -640,23 +610,23 @@
     return `
       <div class="grid-2">
         <div class="card">
-          <div class="card-title" style="margin-bottom:10px">Simulasi Peta Geofence Kantor MyHRIS</div>
+          <div class="card-title" style="margin-bottom:10px">Lokasi Geofence Kantor</div>
           <div class="geo-map">
             <div class="map-pin" style="left:46%;top:48%"><div class="map-dot-office"><i class="fa-solid fa-building"></i></div><div class="map-label">Kantor MyHRIS (100 m)</div></div>
             <div class="map-pin" style="left:${inside ? '52%' : '76%'};top:${inside ? '42%' : '26%'}"><div class="map-dot-user"></div><div class="map-label">${inside ? 'Anda (24 m)' : 'Anda (1,4 km)'}</div></div>
           </div>
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-            <button class="chip ${inside ? 'sage active' : ''}" onclick="MyHRIS.setGeo('inside')">Simulasi: Dalam Radius</button>
-            <button class="chip ${!inside ? 'active' : ''}" onclick="MyHRIS.setGeo('outside')">Simulasi: Luar Radius (WFH)</button>
+            <button class="chip ${inside ? 'sage active' : ''}" onclick="MyHRIS.setGeo('inside')">Dalam Radius</button>
+            <button class="chip ${!inside ? 'active' : ''}" onclick="MyHRIS.setGeo('outside')">Luar Radius (WFH)</button>
           </div>
         </div>
         <div class="card">
           <div class="card-title">Status Absensi Hari Ini</div>
           <div class="banner ${inside ? 'banner-sage' : 'banner-warn'}" style="margin:14px 0">
-            <div><strong>${inside ? 'Di Dalam Radius Kantor (24 m)' : 'Di Luar Radius Kantor (1,4 km)'}</strong><div style="font-size:12px;margin-top:2px">${inside ? 'Clock-In On-Site langsung disetujui otomatis.' : 'Wajib pilih WFH / Luar Kantor + foto selfie → masuk approval atasan.'}</div></div>
+            <div><strong>${inside ? 'Di Dalam Radius Kantor (24 m)' : 'Di Luar Radius Kantor (1,4 km)'}</strong><div style="font-size:12px;margin-top:2px">${inside ? 'Clock-In On-Site langsung disetujui otomatis.' : 'Wajib pilih WFH / Luar Kantor + foto selfie untuk approval atasan.'}</div></div>
           </div>
           <button class="btn ${inside ? 'btn-sage' : 'btn-caramel'}" style="width:100%;justify-content:center;padding:13px" onclick="MyHRIS.doClockIn()">
-            <i class="fa-solid ${inside ? 'fa-fingerprint' : 'fa-camera'}"></i> ${inside ? 'Clock In (On-Site — Auto Approve)' : 'Clock In + Selfie (WFH Approval)'}
+            <i class="fa-solid ${inside ? 'fa-fingerprint' : 'fa-camera'}"></i> ${inside ? 'Clock In (On-Site)' : 'Clock In + Selfie (WFH)'}
           </button>
           <div style="margin-top:14px">
             <div class="card-sub" style="font-weight:800;margin-bottom:6px">Riwayat Absensi Saya (${myAtt.length})</div>
@@ -682,8 +652,8 @@
             <button class="chip ${ui.cutiSub === 'Tahunan' ? 'sage active' : ''}" onclick="MyHRIS.setCutiSub('Tahunan')">Tahunan (Potong Kuota)</button>
             <button class="chip ${ui.cutiSub === 'Khusus' ? 'sage active' : ''}" onclick="MyHRIS.setCutiSub('Khusus')">Khusus (Bebas Kuota)</button>
           </div>` : ''}
-          <div class="banner banner-warn" style="margin-bottom:12px;font-size:11.5px">WFH / Kerja Luar Kantor tidak diajukan di sini — langsung lewat menu <strong>Absensi</strong> (di luar radius → selfie).</div>
-          <div class="field"><label>Kirim Approval Ke (Hanya Manager / Direktur)</label><div style="display:flex;gap:6px;flex-wrap:wrap">
+          <div class="banner banner-warn" style="margin-bottom:12px;font-size:11.5px">WFH / Kerja Luar Kantor diajukan melalui menu <strong>Absensi</strong> (di luar radius dengan foto selfie).</div>
+          <div class="field"><label>Kirim Approval Ke</label><div style="display:flex;gap:6px;flex-wrap:wrap">
             ${approvers.map((ap) => `<button class="chip ${ui.reqApproverId === ap.id ? 'sage active' : ''}" onclick="MyHRIS.setApprover(${ap.id})">${esc(ap.nama)} (${esc(ap.role)})</button>`).join('')}
           </div></div>
           <div class="grid-2" style="gap:8px">
@@ -735,7 +705,6 @@
 
   const renderAkun = () => {
     const u = getSessionUser();
-    const stats = DB.getStats();
     return `<div class="hero-card">
       <div style="display:flex;align-items:center;gap:16px">
         <div class="avatar" style="width:62px;height:62px;font-size:26px">${esc(u.nama[0])}</div>
@@ -750,13 +719,7 @@
       <div class="list-row"><span>Email Login</span><strong>${esc(u.email)}</strong></div>
       <div class="list-row"><span>PTKP / Jaminan Pensiun</span><strong>${esc(u.ptkp)} • JP: ${esc(u.status_jp)}</strong></div>
       <div class="list-row"><span>Rekening Payroll</span><strong>${u.bank && u.bank !== '-' ? `${esc(u.bank)} • ${esc(u.rek)}` : 'Belum diatur'}</strong></div>
-      <div class="list-row"><span>Hak Akses Aktif (RBAC)</span><div style="display:flex;gap:5px;flex-wrap:wrap">${getRoleDef(u.role).permissions.map((p) => `<span class="badge b-info">${esc(p)}</span>`).join('')}</div></div>
-      <div class="list-row"><span>Database Lokal</span><div style="display:flex;gap:6px;flex-wrap:wrap">
-        <span class="badge b-success">SQLite (${stats.tableCount} tabel • ${stats.sizeKb} KB)</span>
-        <button class="btn btn-sm btn-outline" onclick="MyHRIS.openSqlInspector()"><i class="fa-solid fa-terminal"></i> Inspector</button>
-        <button class="btn btn-sm btn-sage" onclick="MyHRIS.exportSqlite()"><i class="fa-solid fa-download"></i> .sqlite</button>
-        <button class="btn btn-sm btn-danger-outline" onclick="MyHRIS.resetDemo()"><i class="fa-solid fa-rotate-left"></i> Reset DB</button>
-      </div></div>
+      <div class="list-row"><span>Hak Akses Aktif</span><div style="display:flex;gap:5px;flex-wrap:wrap">${getRoleDef(u.role).permissions.map((p) => `<span class="badge b-info">${esc(p)}</span>`).join('')}</div></div>
     </div>`;
   };
 
@@ -786,14 +749,13 @@
     if (!nav.some((n) => n.key === ui.activeTab)) ui.activeTab = nav[0].key;
     const activeItem = nav.find((n) => n.key === ui.activeTab) || nav[0];
     const unread = getNotifications().filter((n) => n.is_read === 0).length;
-    const stats = DB.getStats();
 
     document.getElementById('root').innerHTML = `
       <div class="app-shell">
         <aside class="sidebar">
           <div class="brand">
             <div class="brand-badge">${LOGO_SVG}</div>
-            <div><div class="brand-title">MyHRIS</div><div class="brand-sub">SQLite Local Demo</div></div>
+            <div><div class="brand-title">MyHRIS</div><div class="brand-sub">Workspace &amp; Payroll</div></div>
           </div>
           <div class="user-pill">
             <div class="avatar">${esc(u.nama[0])}</div>
@@ -802,13 +764,12 @@
           <nav class="nav-list">
             ${nav.map((n) => `<button class="nav-btn ${ui.activeTab === n.key ? 'active' : ''}" onclick="MyHRIS.go('${n.key}')"><i class="fa-solid ${n.icon}" style="width:18px;text-align:center"></i><span>${n.label}</span>${n.badge ? `<span class="nav-badge">${n.badge}</span>` : ''}</button>`).join('')}
           </nav>
-          <button class="logout-btn" onclick="MyHRIS.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar / Ganti Akun</button>
-          <a class="back-link" href="/"><i class="fa-solid fa-arrow-left"></i> Kembali ke Portofolio</a>
+          <button class="logout-btn" onclick="MyHRIS.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+          <a class="back-link" href="/"><i class="fa-solid fa-arrow-left"></i> Portofolio</a>
         </aside>
         <main class="main">
           <header class="topbar">
             <h1 class="page-title">${activeItem.label}</h1>
-            <button class="sqlite-pill" onclick="MyHRIS.openSqlInspector()" title="Klik untuk inspeksi database SQLite lokal"><i class="fa-solid fa-database"></i> SQLite • ${stats.sizeKb} KB</button>
             <button class="icon-btn" onclick="MyHRIS.openNotifs()" aria-label="Notifikasi"><i class="fa-regular fa-bell"></i>${unread ? `<span class="bell-dot">${unread}</span>` : ''}</button>
             <button class="btn btn-sm btn-outline" onclick="MyHRIS.logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
           </header>
@@ -820,42 +781,7 @@
       </div>`;
   };
 
-  /* ---------------- SQL INSPECTOR ---------------- */
-  const renderSqlInspectorModal = () => {
-    const tables = DB.getTables();
-    let resultHtml = '';
-    if (ui.sqlError) {
-      resultHtml = `<div class="auth-alert" style="margin-top:10px"><i class="fa-solid fa-circle-exclamation"></i> ${esc(ui.sqlError)}</div>`;
-    } else if (ui.sqlResult) {
-      const { cols, rows } = ui.sqlResult;
-      resultHtml = `<div class="table-wrap" style="margin-top:10px;max-height:280px;overflow:auto;border:1px solid var(--sand);border-radius:14px">
-        <table style="min-width:100%"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-        <tbody>${rows.length ? rows.map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;color:var(--muted)">(0 baris)</td></tr>`}</tbody></table>
-      </div><div class="card-sub" style="margin-top:6px">Menampilkan ${rows.length} baris (read-only max 100 baris).</div>`;
-    }
-    const stats = DB.getStats();
-    openModal({
-      title: 'SQLite Database Inspector (Lokal)',
-      sub: `Engine: sql.js WebAssembly • ${stats.tableCount} tabel • ${stats.totalRows} baris • ${stats.sizeKb} KB`,
-      wide: true,
-      body: `
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-          ${tables.map((t) => `<button class="chip" onclick="MyHRIS.inspectTable('${t}')">${t}</button>`).join('')}
-        </div>
-        <div class="field">
-          <label>Query SQL (read-only SELECT / PRAGMA)</label>
-          <textarea id="sqlInput" class="sql-box" rows="2">${esc(ui.sqlQuery)}</textarea>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-sm btn-primary" onclick="MyHRIS.runInspectorSql()"><i class="fa-solid fa-play"></i> Jalankan Query</button>
-          <button class="btn btn-sm btn-sage" onclick="MyHRIS.exportSqlite()"><i class="fa-solid fa-download"></i> Download .sqlite</button>
-        </div>
-        ${resultHtml}`,
-      foot: `<button class="btn btn-outline" onclick="MyHRIS.closeModal()">Tutup</button>`,
-    });
-  };
-
-  /* ---------------- PUBLIC ACTIONS ---------------- */
+  /* ---------------- ACTIONS ---------------- */
   window.MyHRIS = {
     ui, closeModal, toast,
     go(tab) { ui.activeTab = tab; render(); },
@@ -885,24 +811,24 @@
         [rawId, rawId]
       );
       if (!uRow) {
-        ui.loginError = 'Akun dengan NIK / Email tersebut tidak ditemukan di database SQLite.';
+        ui.loginError = 'NIK atau email tidak terdaftar.';
         return renderLogin();
       }
       if (uRow.aktif !== 1) {
-        ui.loginError = 'Akun ini telah dinonaktifkan / resign. Hubungi Admin HRIS.';
+        ui.loginError = 'Akun ini telah dinonaktifkan. Hubungi Admin HRIS.';
         return renderLogin();
       }
       const hashed = await DB.hashPassword(rawPass);
       if (uRow.password_hash !== hashed) {
-        ui.loginError = 'Password salah. Periksa kembali atau klik kartu Akun Demo di bawah.';
+        ui.loginError = 'Password salah.';
         return renderLogin();
       }
 
       ui.loginError = '';
       saveSession(uRow);
-      addAudit('auth', `Login berhasil via SQLite (${uRow.nik})`, { nama: uRow.nama, role: uRow.role });
+      addAudit('auth', `Login berhasil (${uRow.nik})`, { nama: uRow.nama, role: uRow.role });
       ui.activeTab = isAdminShell(getSessionUser()) ? 'dashboard' : 'home';
-      toast(`Selamat datang, ${uRow.nama} (${uRow.role})!`, 'success');
+      toast(`Selamat datang, ${uRow.nama}!`, 'success');
       render();
     },
     logout() {
@@ -910,13 +836,11 @@
       if (u) addAudit('auth', `Logout (${u.nik})`, u);
       clearSession();
       ui.loginError = '';
-      toast('Anda telah keluar dari MyHRIS.');
       renderLogin();
     },
     openChangePass() {
       openModal({
-        title: 'Ganti Password Akun',
-        sub: 'Disimpan dengan hash SHA-256 ke tabel SQLite users.',
+        title: 'Ganti Password',
         body: `<div class="field"><label>Password Lama</label><input id="pwOld" type="password" class="input" /></div>
                <div class="field"><label>Password Baru (min. 6 karakter)</label><input id="pwNew" type="password" class="input" /></div>`,
         foot: `<button class="btn btn-outline" onclick="MyHRIS.closeModal()">Batal</button><button class="btn btn-primary" onclick="MyHRIS.saveChangePass()">Simpan</button>`,
@@ -932,24 +856,32 @@
       DB.run('UPDATE users SET password_hash = ? WHERE id = ?', [await DB.hashPassword(newPw), u.id]);
       addAudit('auth', `Ubah password akun ${u.nik}`);
       closeModal();
-      toast('Password berhasil diperbarui di SQLite!', 'success');
+      toast('Password berhasil diperbarui!', 'success');
     },
-    openSqlInspector() {
-      ui.sqlError = '';
-      try { ui.sqlResult = DB.runSelect(ui.sqlQuery); } catch (err) { ui.sqlError = err.message; }
-      renderSqlInspectorModal();
-    },
-    inspectTable(t) {
-      ui.sqlQuery = `SELECT * FROM "${t}" LIMIT 50`;
-      this.openSqlInspector();
-    },
-    runInspectorSql() {
-      ui.sqlQuery = document.getElementById('sqlInput').value;
-      this.openSqlInspector();
-    },
-    exportSqlite() {
-      DB.exportFile('myhris-local.sqlite');
-      toast('File myhris-local.sqlite diunduh! Bisa dibuka di Navicat / DB Browser.', 'success');
+    exportReportCsv() {
+      const st = getSettings();
+      const rows = getUsers().filter((u) => u.role !== 'Admin' && u.aktif).map((u) => calcPayrollRow(u, st));
+      let lines = [];
+      if (ui.reportTab === 'Absensi') {
+        lines = [['Nama', 'Hadir', 'Terlambat', 'Sakit', 'Izin', 'Alpha'], ...rows.map((r) => [r.u.nama, r.hadir, r.u.id === 8 ? 1 : 0, r.u.id === 7 ? 1 : 0, 0, Math.max(0, 20 - r.hadir - (r.u.id === 7 ? 1 : 0))])];
+      } else if (ui.reportTab === 'BPJS') {
+        lines = [['Nama', 'Basis', 'Kes PT', 'Kes Kar', 'JHT PT', 'JHT Kar', 'JKK', 'JKM', 'JP PT', 'JP Kar', 'Total'], ...rows.map((r) => [r.u.nama, r.bpjs.basis, r.bpjs.kes_pt, r.bpjs.kes_kar, r.bpjs.jht_pt, r.bpjs.jht_kar, r.bpjs.jkk, r.bpjs.jkm, r.bpjs.jp_pt, r.bpjs.jp_kar, r.bpjs.total_all])];
+      } else if (ui.reportTab === 'Pajak') {
+        lines = [['Nama', 'PTKP', 'Bruto Pajak', 'TER', 'Tarif %', 'PPh 21'], ...rows.map((r) => [r.u.nama, r.u.ptkp, r.brutoPajak, r.terCode, r.terPct, r.pph21])];
+      } else {
+        lines = [['Nama', 'Hadir', 'Lembur', 'KPI', 'Bruto', 'Potongan', 'THP Bersih'], ...rows.map((r) => [r.u.nama, r.hadir, r.lembur, r.kpi.inc, r.bruto, r.totalPot, r.thp])];
+      }
+      const csv = lines.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_${ui.reportTab}_MyHRIS.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast(`Laporan ${ui.reportTab} berhasil diunduh.`, 'success');
     },
     setSearch(v) { ui.empSearch = v; render(); },
     setEmpFilter(k, v) { if (k === 'role') ui.empRoleFilter = v; else ui.empDeptFilter = v; render(); },
@@ -963,19 +895,19 @@
       const next = u.aktif ? 0 : 1;
       DB.run('UPDATE users SET aktif = ? WHERE id = ?', [next, id]);
       addAudit('user', `${next ? 'Aktifkan' : 'Nonaktifkan'} ${u.nama}`);
-      toast(`${u.nama} ditandai ${next ? 'Aktif' : 'Nonaktif / Resign'}.`, 'success'); render();
+      toast(`${u.nama} ditandai ${next ? 'Aktif' : 'Nonaktif'}.`, 'success'); render();
     },
     doClockIn() {
       const u = getSessionUser(), inside = ui.geoMode === 'inside';
       const nowTime = new Date().toTimeString().slice(0, 5);
       DB.run(
         'INSERT INTO attendances (user_id, tanggal, masuk, pulang, tipe, status, note) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [u.id, todayIso(), nowTime, '-', inside ? 'On-Site' : 'Work From Home', inside ? 'Approved' : 'Pending', inside ? 'Dalam radius kantor (24 m)' : 'Luar radius (1,4 km) — Selfie demo']
+        [u.id, todayIso(), nowTime, '-', inside ? 'On-Site' : 'Work From Home', inside ? 'Approved' : 'Pending', inside ? 'Dalam radius kantor (24 m)' : 'Luar radius (1,4 km) — Selfie']
       );
       if (inside) DB.run('UPDATE users SET hadir_bulan = hadir_bulan + 1 WHERE id = ?', [u.id]);
       else addNotif('Absensi Selfie Baru', `${u.nama} absen Work From Home (menunggu approval).`, 'approval');
       addAudit('attendance', `${u.nama} Clock In (${inside ? 'On-Site' : 'WFH + Selfie'})`);
-      toast(inside ? 'Clock In On-Site langsung disetujui!' : 'Clock In WFH + selfie terkirim ke atasan.', 'success'); render();
+      toast(inside ? 'Clock In On-Site berhasil!' : 'Clock In WFH terkirim ke atasan.', 'success'); render();
     },
     submitReq() {
       const u = getSessionUser();
@@ -998,7 +930,7 @@
       );
       addNotif(`Pengajuan Baru: ${finalType}`, `${u.nama} mengirim ke ${ap?.nama || 'Admin'}.`, 'approval');
       addAudit('pengajuan', `${u.nama} mengajukan ${finalType} ke ${ap?.nama || 'Admin'}`);
-      ui.reqNote = ''; toast('Pengajuan tersimpan ke SQLite & terkirim!', 'success'); render();
+      ui.reqNote = ''; toast('Pengajuan terkirim ke approver!', 'success'); render();
     },
     cancelReq(id) {
       const q = DB.queryOne('SELECT * FROM requests WHERE id = ?', [id]);
@@ -1006,7 +938,7 @@
       if (q.tipe === 'Cuti') DB.run('UPDATE users SET sisa_cuti = sisa_cuti + 1 WHERE id = ?', [q.user_id]);
       DB.run('DELETE FROM requests WHERE id = ?', [id]);
       addAudit('pengajuan', `Batalkan ${q.tipe} #${id}`);
-      toast('Pengajuan dibatalkan & kuota cuti kembali.', 'success'); render();
+      toast('Pengajuan dibatalkan.', 'success'); render();
     },
     approveReq(id) {
       const q = DB.queryOne('SELECT * FROM requests WHERE id = ?', [id]); if (!q) return;
@@ -1019,14 +951,14 @@
       DB.run("UPDATE requests SET status = 'Rejected' WHERE id = ?", [id]);
       if (q.tipe === 'Cuti') DB.run('UPDATE users SET sisa_cuti = sisa_cuti + 1 WHERE id = ?', [q.user_id]);
       addAudit('pengajuan', `Tolak ${q.tipe} dari ${getUser(q.user_id)?.nama || '-'}`);
-      toast('Pengajuan ditolak (kuota cuti dikembalikan).'); render();
+      toast('Pengajuan ditolak.'); render();
     },
     approveAtt(id) {
       const a = DB.queryOne('SELECT * FROM attendances WHERE id = ?', [id]); if (!a) return;
       DB.run("UPDATE attendances SET status = 'Approved' WHERE id = ?", [id]);
       DB.run('UPDATE users SET hadir_bulan = hadir_bulan + 1 WHERE id = ?', [a.user_id]);
       addAudit('attendance', `Setujui absensi ${a.tipe} ${getUser(a.user_id)?.nama || '-'}`);
-      toast('Absensi disetujui & masuk hitung transport!', 'success'); render();
+      toast('Absensi disetujui!', 'success'); render();
     },
     rejectAtt(id) {
       const a = DB.queryOne('SELECT * FROM attendances WHERE id = ?', [id]); if (!a) return;
@@ -1038,9 +970,9 @@
       const a = DB.queryOne('SELECT * FROM attendances WHERE id = ?', [id]); if (!a) return;
       const emp = getUser(a.user_id);
       openModal({
-        title: `Foto Verifikasi Selfie — ${emp?.nama || 'Karyawan'}`,
-        sub: `${a.tipe} • Clock In ${a.masuk} WIB (Simulasi Demo)`,
-        body: `<div style="background:var(--oat);border:1px solid var(--sand);border-radius:18px;padding:34px;text-align:center"><i class="fa-solid fa-user-check" style="font-size:64px;color:var(--chestnut)"></i><div style="margin-top:12px;font-weight:800">Foto Selfie Terverifikasi GPS</div><div class="card-sub">${esc(a.note)}</div></div>`,
+        title: `Foto Verifikasi — ${emp?.nama || 'Karyawan'}`,
+        sub: `${a.tipe} • Clock In ${a.masuk} WIB`,
+        body: `<div style="background:var(--oat);border:1px solid var(--sand);border-radius:18px;padding:34px;text-align:center"><i class="fa-solid fa-user-check" style="font-size:64px;color:var(--chestnut)"></i><div style="margin-top:12px;font-weight:800">Selfie Terverifikasi GPS</div><div class="card-sub">${esc(a.note)}</div></div>`,
         foot: `<button class="btn btn-primary" onclick="MyHRIS.closeModal()">Tutup</button>`,
       });
     },
@@ -1062,13 +994,13 @@
         [uid, cur.att, Number(document.getElementById('kp').value) || 0, Number(document.getElementById('kq').value) || 0, Number(document.getElementById('kt').value) || 0, cur.notes || '']
       );
       addAudit('kpi', `Perbarui nilai KPI ${getUser(uid)?.nama || '-'}`); closeModal();
-      toast('KPI disimpan ke SQLite & sinkron ke Payroll!', 'success'); render();
+      toast('Nilai KPI diperbarui!', 'success'); render();
     },
     toggleFinalize() {
       const next = !getSettings().is_payroll_final;
       setSetting('is_payroll_final', next ? '1' : '0');
       addAudit('payroll', next ? 'Finalisasi payroll periode 12/2026' : 'Reset status final payroll');
-      toast(next ? 'Payroll difinalisasi! Slip tersedia.' : 'Status final di-reset.', 'success'); render();
+      toast(next ? 'Payroll difinalisasi!' : 'Status final di-reset.', 'success'); render();
     },
     openSettings() {
       const st = getSettings();
@@ -1085,15 +1017,15 @@
       setSetting('comm_allowance', Number(document.getElementById('stKom').value) || 0);
       setSetting('kpi_a', Number(document.getElementById('stKA').value) || 0);
       addAudit('payroll', 'Perbarui rumus otomatis payroll'); closeModal();
-      toast('Rumus diperbarui & payroll dihitung ulang!', 'success'); render();
+      toast('Skema payroll diperbarui!', 'success'); render();
     },
     openAddEmp() {
       openModal({
         title: 'Tambah Karyawan Baru',
-        sub: 'Password default akun baru: password123',
+        sub: 'Password default: password123',
         body: `<div class="field"><label>Nama Lengkap</label><input id="eNama" class="input" placeholder="Contoh: Nadia Putri" /></div>
                <div class="field"><label>NIK</label><input id="eNik" class="input" placeholder="OFF-04" /></div>
-               <div class="field"><label>Role (Dinamis RBAC)</label><select id="eRole" class="input">${getRoles().filter((r) => r.name !== 'Admin').map((r) => `<option>${esc(r.name)}</option>`).join('')}</select></div>
+               <div class="field"><label>Role</label><select id="eRole" class="input">${getRoles().filter((r) => r.name !== 'Admin').map((r) => `<option>${esc(r.name)}</option>`).join('')}</select></div>
                <div class="field"><label>Departemen</label><select id="eDept" class="input">${getDepartments().map((d) => `<option>${esc(d.name)}</option>`).join('')}</select></div>`,
         foot: `<button class="btn btn-outline" onclick="MyHRIS.closeModal()">Batal</button><button class="btn btn-sage" onclick="MyHRIS.saveEmp()">Simpan</button>`,
       });
@@ -1110,7 +1042,7 @@
         );
         addAudit('user', `Tambah karyawan ${nama} (${nik})`);
         closeModal();
-        toast(`${nama} berhasil ditambahkan (pw: password123)!`, 'success'); render();
+        toast(`${nama} berhasil ditambahkan!`, 'success'); render();
       } catch (err) {
         toast(`Gagal menambah: ${err.message}`, 'error');
       }
@@ -1142,7 +1074,7 @@
         addAudit('department', `Tambah departemen ${n}`);
         closeModal(); toast('Departemen ditambahkan!', 'success'); render();
       } catch (err) {
-        toast(`Departemen sudah ada / invalid: ${err.message}`, 'error');
+        toast(`Departemen sudah ada.`, 'error');
       }
     },
     openAddHoliday() {
@@ -1160,10 +1092,10 @@
     },
     openCreateRole() {
       openModal({
-        title: 'Buat Role Baru (RBAC)',
+        title: 'Buat Role Baru',
         body: `<div class="field"><label>Nama Role</label><input id="rName" class="input" placeholder="Contoh: HR Generalist / Finance" /></div>
                <div class="field"><label>Gaji Pokok (Rp)</label><input id="rGaji" type="number" class="input" value="6000000" /></div>
-               <div class="field"><label>Pilih Hak Akses</label><div style="display:flex;gap:6px;flex-wrap:wrap">
+               <div class="field"><label>Hak Akses</label><div style="display:flex;gap:6px;flex-wrap:wrap">
                  ${PERMISSIONS.map((p) => `<label class="chip" style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" class="rperm" value="${p.key}" ${p.group === 'Self-Service' ? 'checked' : ''} /> ${p.label}</label>`).join('')}
                </div></div>`,
         foot: `<button class="btn btn-outline" onclick="MyHRIS.closeModal()">Batal</button><button class="btn btn-primary" onclick="MyHRIS.saveRole(null)">Buat Role</button>`,
@@ -1172,7 +1104,7 @@
     openEditRole(rid) {
       const r = getRoles().find((x) => x.id === rid); if (!r) return;
       openModal({
-        title: `Edit Role & Izin — ${r.name}`,
+        title: `Edit Role — ${r.name}`,
         body: `<div class="field"><label>Gaji Pokok (Rp)</label><input id="rGaji" type="number" class="input" value="${r.gaji_pokok}" ${r.name === 'Admin' ? 'disabled' : ''} /></div>
                <div class="field"><label>Hak Akses</label><div style="display:flex;gap:6px;flex-wrap:wrap">
                  ${PERMISSIONS.map((p) => `<label class="chip" style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" class="rperm" value="${p.key}" ${r.permissions.includes(p.key) ? 'checked' : ''} ${r.name === 'Admin' && p.key === 'rbac.manage' ? 'disabled' : ''} /> ${p.label}</label>`).join('')}
@@ -1194,14 +1126,14 @@
         try {
           DB.run(
             'INSERT INTO roles (name, is_system, gaji_pokok, tunjangan_tetap, description, permissions_json) VALUES (?, 0, ?, 1000000, ?, ?)',
-            [name, Number(document.getElementById('rGaji').value) || 0, 'Role kustom RBAC', JSON.stringify(perms)]
+            [name, Number(document.getElementById('rGaji').value) || 0, 'Role kustom', JSON.stringify(perms)]
           );
-          addAudit('role', `Buat role kustom "${name}" (${perms.length} izin)`);
+          addAudit('role', `Buat role "${name}" (${perms.length} izin)`);
         } catch (err) {
-          return toast(`Gagal membuat role: ${err.message}`, 'error');
+          return toast(`Role sudah ada.`, 'error');
         }
       }
-      closeModal(); toast('Role & RBAC tersimpan ke SQLite!', 'success'); render();
+      closeModal(); toast('Role & hak akses tersimpan!', 'success'); render();
     },
     openNotifs() {
       const notifs = getNotifications();
@@ -1215,14 +1147,6 @@
       DB.run('UPDATE notifications SET is_read = 1');
       closeModal(); render();
     },
-    async resetDemo() {
-      clearSession();
-      await DB.reset();
-      ui.loginError = '';
-      ui.activeTab = 'dashboard';
-      toast('Database SQLite lokal di-reset ke data awal!', 'success');
-      render();
-    },
   };
 
   /* ---------------- BOOT ---------------- */
@@ -1233,9 +1157,9 @@
     } catch (err) {
       document.getElementById('root').innerHTML = `
         <div class="auth-page">
-          <div class="card" style="max-width:480px;text-align:center;padding:32px">
+          <div class="card" style="max-width:460px;text-align:center;padding:32px">
             <i class="fa-solid fa-triangle-exclamation" style="font-size:38px;color:var(--clay)"></i>
-            <div class="card-title" style="margin-top:12px">Gagal Memuat SQLite Lokal</div>
+            <div class="card-title" style="margin-top:12px">Gagal Memuat Aplikasi</div>
             <div class="card-sub" style="margin-top:6px">${esc(err.message)}</div>
             <button class="btn btn-primary" style="margin-top:16px" onclick="location.reload()">Muat Ulang</button>
           </div>
