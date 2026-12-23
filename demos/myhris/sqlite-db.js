@@ -78,6 +78,68 @@
     persist();
   }
 
+  // Compact built-in sample image generator (SVG data URLs) for seeded records
+  function makeSampleSelfie(name, role, timestamp, coords) {
+    const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#D8C8B8"/>
+          <stop offset="100%" stop-color="#B39B85"/>
+        </linearGradient>
+      </defs>
+      <rect width="480" height="360" fill="url(#bg)"/>
+      <rect x="28" y="24" width="120" height="160" rx="8" fill="#E8DED2" fill-opacity="0.5"/>
+      <rect x="348" y="42" width="102" height="120" rx="8" fill="#E8DED2" fill-opacity="0.35"/>
+      <circle cx="240" cy="148" r="56" fill="#5B3B2A"/>
+      <path d="M138 320 C138 242 342 242 342 320 Z" fill="#432B1F"/>
+      <text x="240" y="164" text-anchor="middle" fill="#FAF3EB" font-family="Nunito,system-ui,sans-serif" font-size="38" font-weight="900">${initials}</text>
+      <rect x="0" y="286" width="480" height="74" fill="#2C1A12" fill-opacity="0.82"/>
+      <text x="20" y="314" fill="#F3C794" font-family="Nunito,system-ui,sans-serif" font-size="14" font-weight="800">${name} (${role})</text>
+      <text x="20" y="336" fill="#FAF3EB" font-family="Nunito,system-ui,sans-serif" font-size="12" font-weight="600">${timestamp} WIB • ${coords}</text>
+      <rect x="364" y="302" width="96" height="24" rx="12" fill="#3D7A5A"/>
+      <text x="412" y="318" text-anchor="middle" fill="#FFFFFF" font-family="Nunito,system-ui,sans-serif" font-size="10.5" font-weight="800">GPS VERIFIED</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+
+  function makeSampleDoctorNote(name, date) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360">
+      <rect width="480" height="360" fill="#F7F4EE"/>
+      <rect x="24" y="20" width="432" height="320" rx="12" fill="#FFFFFF" stroke="#D8C9B8" stroke-width="2"/>
+      <rect x="24" y="20" width="432" height="58" rx="12" fill="#3D7A5A"/>
+      <text x="46" y="48" fill="#FFFFFF" font-family="Nunito,system-ui,sans-serif" font-size="16" font-weight="900">KLINIK PRATAMA SEHAT</text>
+      <text x="46" y="66" fill="#D2F2DF" font-family="Nunito,system-ui,sans-serif" font-size="11" font-weight="700">SURAT KETERANGAN DOKTER</text>
+      <text x="46" y="114" fill="#2C1A12" font-family="Nunito,system-ui,sans-serif" font-size="13" font-weight="700">Menerangkan bahwa:</text>
+      <text x="46" y="140" fill="#2C1A12" font-family="Nunito,system-ui,sans-serif" font-size="17" font-weight="900">${name}</text>
+      <text x="46" y="174" fill="#5A4538" font-family="Nunito,system-ui,sans-serif" font-size="12.5" font-weight="600">Perlu beristirahat selama 1 (satu) hari karena sakit</text>
+      <text x="46" y="196" fill="#5A4538" font-family="Nunito,system-ui,sans-serif" font-size="12.5" font-weight="600">terhitung tanggal ${date}.</text>
+      <line x1="46" y1="226" x2="434" y2="226" stroke="#E5D5C3" stroke-width="1.5"/>
+      <text x="310" y="264" fill="#6F5647" font-family="Nunito,system-ui,sans-serif" font-size="11.5" font-weight="700">Dokter Pemeriksa,</text>
+      <path d="M312 296 Q336 278 352 298 T396 290" fill="none" stroke="#2C1A12" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="310" y="318" fill="#2C1A12" font-family="Nunito,system-ui,sans-serif" font-size="12" font-weight="800">dr. Hendra Wijaya</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+
+  function ensureMigrations() {
+    try { exec("ALTER TABLE attendances ADD COLUMN photo_data TEXT DEFAULT ''"); } catch {}
+    try { exec("ALTER TABLE requests ADD COLUMN photo_data TEXT DEFAULT ''"); } catch {}
+    const a101 = queryOne('SELECT id, photo_data FROM attendances WHERE id = 101');
+    if (a101 && !a101.photo_data) {
+      exec('UPDATE attendances SET photo_data = ? WHERE id = 101', [makeSampleSelfie('Ambalang', 'Manager', '2026-12-22 08:12', '-6.1792, 106.8426')]);
+    }
+    const a104 = queryOne('SELECT id, photo_data FROM attendances WHERE id = 104');
+    if (a104 && !a104.photo_data) {
+      exec('UPDATE attendances SET photo_data = ? WHERE id = 104', [makeSampleSelfie('Rizky Pratama', 'Officer', '2026-12-22 08:28', 'WFH — VPN Aktif')]);
+    }
+    const q202 = queryOne('SELECT id, photo_data FROM requests WHERE id = 202');
+    if (q202 && !q202.photo_data) {
+      exec('UPDATE requests SET photo_data = ? WHERE id = 202', [makeSampleDoctorNote('Rusdi Setiawan', '2026-12-18')]);
+    }
+    persist();
+  }
+
   function createSchema() {
     db.run(`
       CREATE TABLE IF NOT EXISTS settings (
@@ -133,7 +195,8 @@
         pulang TEXT DEFAULT '-',
         tipe TEXT NOT NULL,
         status TEXT NOT NULL,
-        note TEXT DEFAULT ''
+        note TEXT DEFAULT '',
+        photo_data TEXT DEFAULT ''
       );
 
       CREATE TABLE IF NOT EXISTS requests (
@@ -146,7 +209,8 @@
         hours REAL NOT NULL DEFAULT 0,
         ket TEXT NOT NULL,
         status TEXT NOT NULL,
-        reason TEXT DEFAULT ''
+        reason TEXT DEFAULT '',
+        photo_data TEXT DEFAULT ''
       );
 
       CREATE TABLE IF NOT EXISTS kpi_evaluations (
@@ -226,23 +290,23 @@
     ));
 
     const attSeed = [
-      [101, 6, '2026-12-22', '08:12', '17:08', 'Luar Kantor', 'Pending', 'Meeting klien di Jakarta Pusat (-6.1792, 106.8426)'],
-      [102, 7, '2026-12-22', '08:05', '17:15', 'On-Site', 'Approved', 'Di dalam radius kantor (28 m)'],
-      [103, 9, '2026-12-22', '08:09', '19:02', 'On-Site', 'Approved', 'Di dalam radius kantor (19 m)'],
-      [104, 8, '2026-12-22', '08:28', '17:05', 'Work From Home', 'Pending', 'WFH — koneksi VPN aktif'],
+      [101, 6, '2026-12-22', '08:12', '17:08', 'Luar Kantor', 'Pending', 'Meeting klien di Jakarta Pusat (-6.1792, 106.8426)', makeSampleSelfie('Ambalang', 'Manager', '2026-12-22 08:12', '-6.1792, 106.8426')],
+      [102, 7, '2026-12-22', '08:05', '17:15', 'On-Site', 'Approved', 'Di dalam radius kantor (28 m)', ''],
+      [103, 9, '2026-12-22', '08:09', '19:02', 'On-Site', 'Approved', 'Di dalam radius kantor (19 m)', ''],
+      [104, 8, '2026-12-22', '08:28', '17:05', 'Work From Home', 'Pending', 'WFH — koneksi VPN aktif', makeSampleSelfie('Rizky Pratama', 'Officer', '2026-12-22 08:28', 'WFH — VPN Aktif')],
     ];
     attSeed.forEach((a) => exec(
-      'INSERT INTO attendances (id, user_id, tanggal, masuk, pulang, tipe, status, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO attendances (id, user_id, tanggal, masuk, pulang, tipe, status, note, photo_data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       a
     ));
 
     const reqSeed = [
-      [201, 9, 6, 'Lembur', '2026-12-21', '2026-12-21', 3, 'Deploy rilis modul RBAC & Audit Trail', 'Approved', ''],
-      [202, 7, 6, 'Izin Sakit', '2026-12-18', '2026-12-18', 0, 'Demam & istirahat dokter (surat terlampir)', 'Approved', ''],
-      [203, 8, 5, 'Cuti', '2026-12-29', '2026-12-30', 0, 'Liburan akhir tahun bersama keluarga', 'Pending', ''],
+      [201, 9, 6, 'Lembur', '2026-12-21', '2026-12-21', 3, 'Deploy rilis modul RBAC & Audit Trail', 'Approved', '', ''],
+      [202, 7, 6, 'Izin Sakit', '2026-12-18', '2026-12-18', 0, 'Demam & istirahat dokter (surat terlampir)', 'Approved', '', makeSampleDoctorNote('Rusdi Setiawan', '2026-12-18')],
+      [203, 8, 5, 'Cuti', '2026-12-29', '2026-12-30', 0, 'Liburan akhir tahun bersama keluarga', 'Pending', '', ''],
     ];
     reqSeed.forEach((q) => exec(
-      'INSERT INTO requests (id, user_id, atasan_id, tipe, start_date, end_date, hours, ket, status, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO requests (id, user_id, atasan_id, tipe, start_date, end_date, hours, ket, status, reason, photo_data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       q
     ));
 
@@ -293,8 +357,9 @@
     if (saved) {
       try {
         db = new SQL.Database(base64ToU8(saved));
-        // Sanity check that core table exists
+        // Sanity check that core table exists + run safe migrations for older cached DBs
         queryOne('SELECT COUNT(*) AS cnt FROM users');
+        ensureMigrations();
         return;
       } catch (err) {
         console.warn('[MyHrisDB] Cache SQLite korup, membuat ulang DB baru:', err);

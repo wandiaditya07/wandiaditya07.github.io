@@ -41,6 +41,8 @@
     reqJamMulai: '18:00',
     reqJamSelesai: '20:00',
     reqNote: '',
+    attPhotoData: '',
+    reqPhotoData: '',
     loginError: '',
     loginId: 'ADM-001',
     loginPass: 'admin123',
@@ -411,7 +413,7 @@
       <div class="card">
         <div class="card-title" style="margin-bottom:6px">Riwayat Pengajuan Saya</div>
         ${myReqs.length === 0 ? `<div class="card-sub">Belum ada pengajuan pribadi.</div>` :
-          myReqs.map((q) => `<div class="list-row"><div><strong>${esc(q.tipe)}</strong> <span class="card-sub">(${esc(q.start_date)}${q.end_date !== q.start_date ? ' s/d ' + esc(q.end_date) : ''}${q.hours ? ' • ' + q.hours + ' jam' : ''})</span><div class="card-sub">${esc(q.ket)} • Approver: ${esc(getUser(q.atasan_id)?.nama || 'Admin')}</div></div><span class="badge ${q.status === 'Approved' ? 'b-success' : q.status === 'Rejected' ? 'b-danger' : 'b-warn'}">${esc(q.status)}</span></div>`).join('')}
+          myReqs.map((q) => `<div class="list-row"><div><strong>${esc(q.tipe)}</strong> <span class="card-sub">(${esc(q.start_date)}${q.end_date !== q.start_date ? ' s/d ' + esc(q.end_date) : ''}${q.hours ? ' • ' + q.hours + ' jam' : ''})</span><div class="card-sub">${esc(q.ket)} • Approver: ${esc(getUser(q.atasan_id)?.nama || 'Admin')}</div></div><div style="display:flex;gap:6px;align-items:center">${q.photo_data ? `<button class="btn btn-sm btn-outline" onclick="MyHRIS.previewReqPhoto(${q.id})"><i class="fa-solid fa-image"></i></button>` : ''}<span class="badge ${q.status === 'Approved' ? 'b-success' : q.status === 'Rejected' ? 'b-danger' : 'b-warn'}">${esc(q.status)}</span></div></div>`).join('')}
       </div>`;
   };
 
@@ -460,7 +462,8 @@
         return `<div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div><strong>${esc(emp.nama)}</strong> <span class="badge b-info">${esc(q.tipe)}</span><div class="card-sub">NIK ${esc(emp.nik)} • ${esc(emp.role)} • ${esc(q.start_date)}${q.end_date !== q.start_date ? ' s/d ' + esc(q.end_date) : ''}</div></div>
-            <div style="display:flex;gap:8px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              ${q.photo_data ? `<button class="btn btn-sm btn-outline" onclick="MyHRIS.previewReqPhoto(${q.id})"><i class="fa-solid fa-image"></i> Lihat Lampiran</button>` : ''}
               <button class="btn btn-sm btn-danger-outline" onclick="MyHRIS.rejectReq(${q.id})">Tolak</button>
               <button class="btn btn-sm btn-sage" onclick="MyHRIS.approveReq(${q.id})">Setujui</button>
             </div>
@@ -623,14 +626,28 @@
         <div class="card">
           <div class="card-title">Status Absensi Hari Ini</div>
           <div class="banner ${inside ? 'banner-sage' : 'banner-warn'}" style="margin:14px 0">
-            <div><strong>${inside ? 'Di Dalam Radius Kantor (24 m)' : 'Di Luar Radius Kantor (1,4 km)'}</strong><div style="font-size:12px;margin-top:2px">${inside ? 'Clock-In On-Site langsung disetujui otomatis.' : 'Wajib pilih WFH / Luar Kantor + foto selfie untuk approval atasan.'}</div></div>
+            <div><strong>${inside ? 'Di Dalam Radius Kantor (24 m)' : 'Di Luar Radius Kantor (1,4 km)'}</strong><div style="font-size:12px;margin-top:2px">${inside ? 'Clock-In On-Site langsung disetujui otomatis.' : 'Wajib pilih foto selfie untuk approval atasan.'}</div></div>
           </div>
+          ${!inside ? `
+            <div class="field">
+              <label>Foto Selfie Absensi</label>
+              <input id="attPhotoInput" type="file" accept="image/*" capture="user" style="display:none" onchange="MyHRIS.handleAttPhoto(this)" />
+              ${ui.attPhotoData
+                ? `<div style="position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--sand);background:var(--oat)">
+                     <img src="${ui.attPhotoData}" alt="Preview selfie" style="width:100%;max-height:190px;object-fit:cover;display:block" />
+                     <div style="display:flex;gap:6px;padding:8px;justify-content:flex-end;background:var(--ivory)">
+                       <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('attPhotoInput').click()"><i class="fa-solid fa-camera"></i> Ganti Foto</button>
+                       <button type="button" class="btn btn-sm btn-danger-outline" onclick="MyHRIS.clearAttPhoto()">Hapus</button>
+                     </div>
+                   </div>`
+                : `<button type="button" class="btn btn-outline" style="width:100%;justify-content:center;padding:18px;border-style:dashed;border-radius:16px" onclick="document.getElementById('attPhotoInput').click()"><i class="fa-solid fa-camera"></i> Ambil / Pilih Foto Selfie</button>`}
+            </div>` : ''}
           <button class="btn ${inside ? 'btn-sage' : 'btn-caramel'}" style="width:100%;justify-content:center;padding:13px" onclick="MyHRIS.doClockIn()">
             <i class="fa-solid ${inside ? 'fa-fingerprint' : 'fa-camera'}"></i> ${inside ? 'Clock In (On-Site)' : 'Clock In + Selfie (WFH)'}
           </button>
           <div style="margin-top:14px">
             <div class="card-sub" style="font-weight:800;margin-bottom:6px">Riwayat Absensi Saya (${myAtt.length})</div>
-            ${myAtt.slice(0, 4).map((a) => `<div class="list-row"><div><strong>${esc(a.tanggal)} • ${esc(a.masuk)}</strong><div class="card-sub">${esc(a.tipe)}</div></div><span class="badge ${a.status === 'Approved' ? 'b-success' : a.status === 'Rejected' ? 'b-danger' : 'b-warn'}">${esc(a.status)}</span></div>`).join('') || '<div class="card-sub">Belum ada absensi tercatat.</div>'}
+            ${myAtt.slice(0, 4).map((a) => `<div class="list-row"><div><strong>${esc(a.tanggal)} • ${esc(a.masuk)}</strong><div class="card-sub">${esc(a.tipe)}</div></div><div style="display:flex;gap:6px;align-items:center">${a.photo_data ? `<button class="btn btn-sm btn-outline" onclick="MyHRIS.previewSelfie(${a.id})"><i class="fa-solid fa-image"></i></button>` : ''}<span class="badge ${a.status === 'Approved' ? 'b-success' : a.status === 'Rejected' ? 'b-danger' : 'b-warn'}">${esc(a.status)}</span></div></div>`).join('') || '<div class="card-sub">Belum ada absensi tercatat.</div>'}
           </div>
         </div>
       </div>`;
@@ -662,6 +679,19 @@
           </div>
           ${ui.reqType === 'Lembur' ? `<div class="grid-2" style="gap:8px"><div class="field"><label>Jam Mulai</label><input type="time" class="input" value="${esc(ui.reqJamMulai)}" onchange="MyHRIS.ui.reqJamMulai=this.value" /></div><div class="field"><label>Jam Selesai</label><input type="time" class="input" value="${esc(ui.reqJamSelesai)}" onchange="MyHRIS.ui.reqJamSelesai=this.value" /></div></div>` : ''}
           <div class="field"><label>Keterangan</label><textarea class="input" rows="2" placeholder="Tulis alasan pengajuan..." oninput="MyHRIS.ui.reqNote=this.value">${esc(ui.reqNote)}</textarea></div>
+          <div class="field">
+            <label>Lampiran Foto / Surat (Opsional)</label>
+            <input id="reqPhotoInput" type="file" accept="image/*" style="display:none" onchange="MyHRIS.handleReqPhoto(this)" />
+            ${ui.reqPhotoData
+              ? `<div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--sand);background:var(--oat)">
+                   <img src="${ui.reqPhotoData}" alt="Lampiran" style="width:100%;max-height:150px;object-fit:contain;display:block;background:#fff" />
+                   <div style="display:flex;gap:6px;padding:7px;justify-content:flex-end;background:var(--ivory)">
+                     <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('reqPhotoInput').click()">Ganti</button>
+                     <button type="button" class="btn btn-sm btn-danger-outline" onclick="MyHRIS.clearReqPhoto()">Hapus</button>
+                   </div>
+                 </div>`
+              : `<button type="button" class="btn btn-outline btn-sm" style="width:fit-content" onclick="document.getElementById('reqPhotoInput').click()"><i class="fa-solid fa-paperclip"></i> Upload Foto / Surat Dokter</button>`}
+          </div>
           <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="MyHRIS.submitReq()"><i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan</button>
         </div>
         <div class="card">
@@ -669,6 +699,7 @@
           ${myReqs.map((q) => `<div class="list-row">
             <div><strong>${esc(q.tipe)}</strong><div class="card-sub">${esc(q.start_date)} • ${esc(q.ket)} • Approver: ${esc(getUser(q.atasan_id)?.nama || 'Admin')}</div></div>
             <div style="display:flex;gap:6px;align-items:center">
+              ${q.photo_data ? `<button class="btn btn-sm btn-outline" onclick="MyHRIS.previewReqPhoto(${q.id})"><i class="fa-solid fa-image"></i></button>` : ''}
               <span class="badge ${q.status === 'Approved' ? 'b-success' : q.status === 'Rejected' ? 'b-danger' : 'b-warn'}">${esc(q.status)}</span>
               ${q.status === 'Pending' ? `<button class="btn btn-sm btn-danger-outline" onclick="MyHRIS.cancelReq(${q.id})">Batal</button>` : ''}
             </div>
@@ -780,6 +811,26 @@
         </nav>
       </div>`;
   };
+
+  const compressImage = (file, maxW = 540, quality = 0.72) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Format gambar tidak valid.'));
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
 
   /* ---------------- ACTIONS ---------------- */
   window.MyHRIS = {
@@ -897,13 +948,39 @@
       addAudit('user', `${next ? 'Aktifkan' : 'Nonaktifkan'} ${u.nama}`);
       toast(`${u.nama} ditandai ${next ? 'Aktif' : 'Nonaktif'}.`, 'success'); render();
     },
+    async handleAttPhoto(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        ui.attPhotoData = await compressImage(file, 520, 0.7);
+        render();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    },
+    clearAttPhoto() { ui.attPhotoData = ''; render(); },
+    async handleReqPhoto(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        ui.reqPhotoData = await compressImage(file, 640, 0.75);
+        render();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    },
+    clearReqPhoto() { ui.reqPhotoData = ''; render(); },
     doClockIn() {
       const u = getSessionUser(), inside = ui.geoMode === 'inside';
+      if (!inside && !ui.attPhotoData) {
+        return toast('Ambil atau pilih foto selfie terlebih dahulu.', 'error');
+      }
       const nowTime = new Date().toTimeString().slice(0, 5);
       DB.run(
-        'INSERT INTO attendances (user_id, tanggal, masuk, pulang, tipe, status, note) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [u.id, todayIso(), nowTime, '-', inside ? 'On-Site' : 'Work From Home', inside ? 'Approved' : 'Pending', inside ? 'Dalam radius kantor (24 m)' : 'Luar radius (1,4 km) — Selfie']
+        'INSERT INTO attendances (user_id, tanggal, masuk, pulang, tipe, status, note, photo_data) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [u.id, todayIso(), nowTime, '-', inside ? 'On-Site' : 'Work From Home', inside ? 'Approved' : 'Pending', inside ? 'Dalam radius kantor (24 m)' : 'Luar radius (1,4 km) — Selfie', inside ? '' : ui.attPhotoData]
       );
+      ui.attPhotoData = '';
       if (inside) DB.run('UPDATE users SET hadir_bulan = hadir_bulan + 1 WHERE id = ?', [u.id]);
       else addNotif('Absensi Selfie Baru', `${u.nama} absen Work From Home (menunggu approval).`, 'approval');
       addAudit('attendance', `${u.nama} Clock In (${inside ? 'On-Site' : 'WFH + Selfie'})`);
@@ -925,12 +1002,12 @@
       }
       const ap = getUser(ui.reqApproverId);
       DB.run(
-        'INSERT INTO requests (user_id, atasan_id, tipe, start_date, end_date, hours, ket, status, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [u.id, ui.reqApproverId, finalType, ui.reqStart, ui.reqEnd, hrs, ui.reqNote.trim(), 'Pending', '']
+        'INSERT INTO requests (user_id, atasan_id, tipe, start_date, end_date, hours, ket, status, reason, photo_data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [u.id, ui.reqApproverId, finalType, ui.reqStart, ui.reqEnd, hrs, ui.reqNote.trim(), 'Pending', '', ui.reqPhotoData]
       );
       addNotif(`Pengajuan Baru: ${finalType}`, `${u.nama} mengirim ke ${ap?.nama || 'Admin'}.`, 'approval');
       addAudit('pengajuan', `${u.nama} mengajukan ${finalType} ke ${ap?.nama || 'Admin'}`);
-      ui.reqNote = ''; toast('Pengajuan terkirim ke approver!', 'success'); render();
+      ui.reqNote = ''; ui.reqPhotoData = ''; toast('Pengajuan terkirim ke approver!', 'success'); render();
     },
     cancelReq(id) {
       const q = DB.queryOne('SELECT * FROM requests WHERE id = ?', [id]);
@@ -969,10 +1046,26 @@
     previewSelfie(id) {
       const a = DB.queryOne('SELECT * FROM attendances WHERE id = ?', [id]); if (!a) return;
       const emp = getUser(a.user_id);
+      const body = a.photo_data
+        ? `<div style="border-radius:18px;overflow:hidden;border:1px solid var(--sand);background:#1b120d"><img src="${a.photo_data}" alt="Selfie ${esc(emp?.nama || '')}" style="width:100%;max-height:360px;object-fit:contain;display:block" /></div><div class="card-sub" style="margin-top:10px">${esc(a.note)}</div>`
+        : `<div style="background:var(--oat);border:1px solid var(--sand);border-radius:18px;padding:34px;text-align:center"><i class="fa-regular fa-image" style="font-size:48px;color:var(--subtle)"></i><div style="margin-top:10px;font-weight:800">Tidak ada foto selfie terlampir.</div><div class="card-sub">${esc(a.note)}</div></div>`;
       openModal({
         title: `Foto Verifikasi — ${emp?.nama || 'Karyawan'}`,
-        sub: `${a.tipe} • Clock In ${a.masuk} WIB`,
-        body: `<div style="background:var(--oat);border:1px solid var(--sand);border-radius:18px;padding:34px;text-align:center"><i class="fa-solid fa-user-check" style="font-size:64px;color:var(--chestnut)"></i><div style="margin-top:12px;font-weight:800">Selfie Terverifikasi GPS</div><div class="card-sub">${esc(a.note)}</div></div>`,
+        sub: `${a.tipe} • ${a.tanggal} pukul ${a.masuk} WIB`,
+        body,
+        foot: `<button class="btn btn-primary" onclick="MyHRIS.closeModal()">Tutup</button>`,
+      });
+    },
+    previewReqPhoto(id) {
+      const q = DB.queryOne('SELECT * FROM requests WHERE id = ?', [id]); if (!q) return;
+      const emp = getUser(q.user_id);
+      const body = q.photo_data
+        ? `<div style="border-radius:18px;overflow:hidden;border:1px solid var(--sand);background:#fff"><img src="${q.photo_data}" alt="Lampiran ${esc(q.tipe)}" style="width:100%;max-height:380px;object-fit:contain;display:block" /></div><div class="card-sub" style="margin-top:10px">${esc(q.ket)}</div>`
+        : `<div style="background:var(--oat);border:1px solid var(--sand);border-radius:18px;padding:34px;text-align:center"><div class="card-sub">Tidak ada lampiran.</div></div>`;
+      openModal({
+        title: `Lampiran ${q.tipe} — ${emp?.nama || 'Karyawan'}`,
+        sub: `${q.start_date}${q.end_date !== q.start_date ? ' s/d ' + q.end_date : ''}`,
+        body,
         foot: `<button class="btn btn-primary" onclick="MyHRIS.closeModal()">Tutup</button>`,
       });
     },
