@@ -1,26 +1,37 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyHRIS — HR &amp; Payroll Management</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="demo.css" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='28' fill='%232C1A12'/%3E%3Cpath d='M 27 33 A 43 43 0 0 1 93 33' stroke='%23F3C794' stroke-width='5.8' stroke-linecap='round'/%3E%3Cpath d='M 93 87 A 43 43 0 0 1 27 87' stroke='%23C98552' stroke-width='5.8' stroke-linecap='round'/%3E%3Cpath d='M 22 73 V 48 L 42 64 L 62 48 V 73' stroke='%23FAF3EB' stroke-width='10.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 62 60.5 H 95' stroke='%23FAF3EB' stroke-width='10.2' stroke-linecap='round'/%3E%3Cpath d='M 95 48 V 73' stroke='%23FAF3EB' stroke-width='10.6' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
-</head>
-<body>
-  <div id="root">
-    <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#FAF3EB;color:#2C1A12;font-family:Nunito,sans-serif">
-      <div style="width:36px;height:36px;border:3.5px solid #E5D5C3;border-top-color:#6F442C;border-radius:50%;animation:spin .8s linear infinite"></div>
-      <div style="font-weight:800;font-size:14px">Memuat MyHRIS...</div>
-    </div>
-  </div>
-  <div id="modalRoot"></div>
-  <div id="toastRoot"></div>
-  <script src="sqlite-db.js"></script>
-  <script src="app.js"></script>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>MyHRIS</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <link rel="preload" href="/myhris/_expo/static/css/leaflet-978b897c6262a1e635a1474d10ba056c.css" as="style"><link rel="stylesheet" href="/myhris/_expo/static/css/leaflet-978b897c6262a1e635a1474d10ba056c.css"><link rel="shortcut icon" href="/myhris/favicon.ico" /></head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript>
+      You need to enable JavaScript to run this app.
+    </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="/myhris/_expo/static/js/web/AppEntry-822579a2734c48ad0479d9c5a6883dbf.js" defer></script>
 </body>
 </html>
