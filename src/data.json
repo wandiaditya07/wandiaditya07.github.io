@@ -243,6 +243,21 @@
   ],
   "projects": [
     {
+      "title": "MyHRIS — HR & Payroll Management",
+      "category": "Web App",
+      "year": "2026",
+      "desc": "Sistem HRIS & Payroll full-auto (Expo Web/Mobile + Express + MySQL) dengan absensi GPS & selfie, pengajuan 4 tipe core, approval fleksibel, KPI berbobot, kepatuhan BPJS/PPh 21 TER & PP 35/2021, dynamic RBAC, dan audit trail.",
+      "image": "/images/project-myhris.svg",
+      "tech": [
+        "React Native",
+        "Node.js",
+        "Express",
+        "MySQL"
+      ],
+      "github": "https://github.com/wandiaditya07/HRIS-Management",
+      "demo": "/myhris/"
+    },
+    {
       "title": "getMedic — Health Benefits Portal",
       "category": "Web App",
       "year": "2026",

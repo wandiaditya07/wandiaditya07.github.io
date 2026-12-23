@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FAF3EB"/>
+      <stop offset="1" stop-color="#F0E1D0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#2C1A12" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="710" cy="95" r="155" fill="#B06A3E" fill-opacity="0.10"/>
+  <circle cx="110" cy="515" r="140" fill="#6F442C" fill-opacity="0.08"/>
+  <g transform="translate(0,50)">
+
+  <!-- Floating sidebar -->
+  <rect x="44" y="42" width="166" height="416" rx="28" fill="#2C1A12" filter="url(#shadow)"/>
+  <!-- Logo #5 MH -->
+  <rect x="64" y="64" width="42" height="42" rx="14" fill="#F4E6D8"/>
+  <g transform="translate(67,67) scale(0.3)">
+    <path d="M 27 33 A 43 43 0 0 1 93 33" stroke="#B06A3E" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M 93 87 A 43 43 0 0 1 27 87" stroke="#6F442C" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M 22 73 V 48 L 42 64 L 62 48 V 73" stroke="#2C1A12" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 62 60.5 H 95" stroke="#2C1A12" stroke-width="10.5" stroke-linecap="round"/>
+    <path d="M 95 48 V 73" stroke="#2C1A12" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  <text x="116" y="84" fill="#FFFFFF" font-family="Nunito,system-ui,sans-serif" font-size="16" font-weight="900">MyHRIS</text>
+  <text x="116" y="99" fill="#F3C794" font-family="Nunito,system-ui,sans-serif" font-size="9.5" font-weight="700">HR &amp; Payroll</text>
+
+  <!-- Sidebar items -->
+  <rect x="60" y="132" width="134" height="34" rx="17" fill="#B06A3E"/>
+  <rect x="76" y="145" width="66" height="8" rx="4" fill="#FFFFFF"/>
+  <rect x="76" y="185" width="76" height="8" rx="4" fill="#E6D6C6" fill-opacity="0.5"/>
+  <rect x="76" y="220" width="58" height="8" rx="4" fill="#E6D6C6" fill-opacity="0.5"/>
+  <circle cx="174" cy="224" r="9" fill="#B5453C"/>
+  <rect x="76" y="255" width="84" height="8" rx="4" fill="#E6D6C6" fill-opacity="0.5"/>
+  <rect x="76" y="290" width="68" height="8" rx="4" fill="#E6D6C6" fill-opacity="0.5"/>
+  <rect x="76" y="325" width="90" height="8" rx="4" fill="#E6D6C6" fill-opacity="0.5"/>
+
+  <!-- Top bar -->
+  <rect x="230" y="42" width="526" height="58" rx="22" fill="#FFFDF9" stroke="#E5D5C3" filter="url(#shadow)"/>
+  <text x="256" y="77" fill="#2C1A12" font-family="Nunito,system-ui,sans-serif" font-size="18" font-weight="900">Payroll &amp; KPI Control Center</text>
+  <rect x="646" y="57" width="90" height="28" rx="14" fill="#E3F1E8"/>
+  <text x="691" y="75" text-anchor="middle" fill="#23533A" font-family="Nunito,system-ui,sans-serif" font-size="11" font-weight="800">AUTO-CALC</text>
+
+  <!-- Stat cards -->
+  <rect x="230" y="118" width="164" height="106" rx="22" fill="#FFFDF9" stroke="#E5D5C3" filter="url(#shadow)"/>
+  <rect x="248" y="136" width="32" height="32" rx="11" fill="#E3F1E8"/>
+  <text x="248" y="191" fill="#2C1A12" font-family="Nunito,system-ui,sans-serif" font-size="16" font-weight="900">Rp 44,3 Jt</text>
+  <text x="248" y="208" fill="#6F5647" font-family="Nunito,system-ui,sans-serif" font-size="10.5" font-weight="700">Total THP Bersih</text>
+
+  <rect x="411" y="118" width="164" height="106" rx="22" fill="#FFFDF9" stroke="#E5D5C3" filter="url(#shadow)"/>
+  <rect x="429" y="136" width="32" height="32" rx="11" fill="#F4E6D8"/>
+  <text x="429" y="191" fill="#6F442C" font-family="Nunito,system-ui,sans-serif" font-size="16" font-weight="900">PP 35/2021</text>
+  <text x="429" y="208" fill="#6F5647" font-family="Nunito,system-ui,sans-serif" font-size="10.5" font-weight="700">Lembur Progresif</text>
+
+  <rect x="592" y="118" width="164" height="106" rx="22" fill="#FFFDF9" stroke="#E5D5C3" filter="url(#shadow)"/>
+  <rect x="610" y="136" width="32" height="32" rx="11" fill="#FBEED7"/>
+  <text x="610" y="191" fill="#C47B2B" font-family="Nunito,system-ui,sans-serif" font-size="16" font-weight="900">92.4 (A)</text>
+  <text x="610" y="208" fill="#6F5647" font-family="Nunito,system-ui,sans-serif" font-size="10.5" font-weight="700">Skor KPI Otomatis</text>
+
+  <!-- Chart card -->
+  <rect x="230" y="242" width="526" height="114" rx="22" fill="#FFFDF9" stroke="#E5D5C3" filter="url(#shadow)"/>
+  <text x="256" y="272" fill="#2C1A12" font-family="Nunito,system-ui,sans-serif" font-size="13.5" font-weight="800">Progres Operasional Bulan Ini</text>
+  <text x="256" y="299" fill="#6F5647" font-family="Nunito,system-ui,sans-serif" font-size="10.5" font-weight="700">Kehadiran GPS</text>
+  <rect x="358" y="290" width="340" height="10" rx="5" fill="#F2E7DA"/>
+  <rect x="358" y="290" width="292" height="10" rx="5" fill="#3D7A5A"/>
+  <text x="256" y="324" fill="#6F5647" font-family="Nunito,system-ui,sans-serif" font-size="10.5" font-weight="700">Evaluasi KPI</text>
+  <rect x="358" y="315" width="340" height="10" rx="5" fill="#F2E7DA"/>
+  <rect x="358" y="315" width="248" height="10" rx="5" fill="#6F442C"/>
+  <text x="256" y="344" fill="#6F5647" font-family="Nunito,system-ui,sans-serif" font-size="10.5" font-weight="700">Payroll Final</text>
+  <rect x="358" y="336" width="340" height="10" rx="5" fill="#F2E7DA"/>
+  <rect x="358" y="336" width="320" height="10" rx="5" fill="#B06A3E"/>
+
+  <!-- Bottom feature pills -->
+  <rect x="230" y="376" width="526" height="82" rx="22" fill="#2C1A12" filter="url(#shadow)"/>
+  <text x="256" y="410" fill="#F3C794" font-family="Nunito,system-ui,sans-serif" font-size="11" font-weight="800" letter-spacing="1">LIVE INTERACTIVE DEMO</text>
+  <text x="256" y="434" fill="#FFFFFF" font-family="Nunito,system-ui,sans-serif" font-size="16" font-weight="900">Dynamic RBAC • BPJS Caps • PPh 21 TER &amp; Rekon Des</text>
+  </g>
+</svg>
